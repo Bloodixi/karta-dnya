@@ -250,7 +250,7 @@ def validate(items, drafts: list[dict], period: str) -> list[str]:
 
 
 FREE_LLM_SCRIPT = Path("/home/proect/tools/free_llm.py")
-AGY_FALLBACK_MODELS = ["Gemini 4 Neon (Low)", "Gemini 4 Carbon (Low)", "Gemini 4 Hydrogen (Low)"]
+AGY_FALLBACK_MODELS = ["Gemini 4 Neon (Low)", "Gemini 4 Hydrogen (Low)", "Gemini 4 Carbon (Low)"]
 
 
 def _run_free_llm(prompt: str, timeout: int) -> tuple[str, str | None]:
