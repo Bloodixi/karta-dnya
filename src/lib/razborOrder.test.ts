@@ -17,7 +17,7 @@ process.env.TELEGRAM_BOT_TOKEN = "test-bot-token";
 process.env.TELEGRAM_OWNER_CHAT = "1";
 
 import type { Payment, Refund } from "./yookassa";
-import { applyPayment, applyRefund, orderFromPayment } from "./razborOrder";
+import { applyPayment, applyRefund, orderFromPayment, orderState } from "./razborOrder";
 import { getOrder, lockCount, saveOrder, settleOrder, type Order } from "./razborStore";
 import { readDocToken } from "./razborToken";
 import { PRODUCTS } from "./razborProducts";
@@ -337,6 +337,32 @@ test("applyRefund: без refunded_amount полнота считается по
   const p = payment(id, { amount: { value: "490.00", currency: "RUB" } });
   payments.set(p.id, p);
   assert.equal((await applyRefund(refund(p.id)))?.status, "refunded");
+});
+
+test("orderFromPayment: экспресс-фокус 2027 — product=express, токен express", () => {
+  const id = newId();
+  const o = orderFromPayment(payment(id, { amount: { value: `${PRODUCTS.express.price}.00`, currency: "RUB" } }, { p: "express", v: "1" }))!;
+  assert.equal(o.product, "express");
+  assert.equal(o.amount, PRODUCTS.express.price);
+  const t = readDocToken(o.token)!;
+  assert.equal(t.p, "express");
+  assert.equal(t.order, id);
+  assert.equal(t.input.v, 1);
+});
+
+test("applyPayment и orderState для express: оплата 149 ₽ и OTO-апселл на полный разбор", async () => {
+  const id = newId();
+  const p = payment(id, { amount: { value: `${PRODUCTS.express.price}.00`, currency: "RUB" } }, { p: "express", v: "1" });
+  const o = await applyPayment(p);
+  assert.equal(o?.status, "paid");
+  assert.equal(o?.product, "express");
+  await waitFor(() => about(id).length >= 1);
+  assert.match(about(id)[0], /Экспресс-фокус 2027/);
+  const st = await orderState(id, undefined, true);
+  assert.equal(st.status, "paid");
+  assert.equal(st.product, "express");
+  assert.ok(st.oto?.includes("/razbor?d=1990-05-17"));
+  assert.ok(st.oto?.includes("from=oto_express"));
 });
 
 test("applyRefund: неуспешный возврат и чужой платёж магазина — null", async () => {

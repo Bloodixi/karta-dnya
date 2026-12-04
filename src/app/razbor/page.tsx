@@ -9,10 +9,12 @@ import RazborPreview from "@/components/RazborPreview";
 import RazborView from "@/components/RazborView";
 import RazborWhoWrote, { RazborPriceAside } from "@/components/RazborWhoWrote";
 import ScrollToResult from "@/components/ScrollToResult";
-import { RazborCheckoutForm, RazborGiftFields, RazborGoal, RazborStickyCta } from "@/components/RazborClient";
+import { RazborCheckoutForm, RazborGiftFields, RazborGoal, RazborStickyCta, PayButtons, PayTrustList } from "@/components/RazborClient";
 import { cleanName, parseDate, personalMonth, personalYear } from "@/lib/numerology";
 import { ageAt, buildTeaser, nowMsk, RAZBOR, RAZBOR_TOC } from "@/lib/razbor";
 import { compatReady } from "@/lib/razborCompat";
+import { EXPRESS, expressPreviewSnippet } from "@/lib/razborExpress";
+import { SAMPLE_RAZBOR } from "@/lib/razborSamples";
 import { packAddon, PRODUCTS } from "@/lib/razborProducts";
 import { GIFT_DAYS_MAX, todayMsk } from "@/lib/razborGift";
 import { GIFT_FORM_ERRORS } from "@/lib/giftErrors";
@@ -179,13 +181,21 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
   const name = cleanName(sp.n);
   // ошибки формы сертификата (?c=1) показывает его блок, а не форма оплаты разбора
   const cert = one(sp.c) === "1";
+  const expressErr = one(sp.tier) === "express";
   const rawErr = one(sp.err);
-  const err = cert ? undefined : rawErr;
+  const err = cert || expressErr ? undefined : rawErr;
   const invalid = (sp.d !== undefined && !date) || err === "date";
   const counter = process.env.METRIKA_ID;
   const isGift = one(sp.g) === "1";
   const now = nowMsk();
   const teaser = date ? buildTeaser({ d: date.d, m: date.m, y: date.y, name: name || undefined, ...now }) : null;
+  const expressSnippet = expressPreviewSnippet({
+    d: date?.d ?? SAMPLE_RAZBOR.d,
+    m: date?.m ?? SAMPLE_RAZBOR.m,
+    y: date?.y ?? SAMPLE_RAZBOR.y,
+    name: name || (date ? undefined : SAMPLE_RAZBOR.name),
+    ...now,
+  });
   const contactEmail = SELLER.email.includes("@") ? SELLER.email : null;
   // младше 14 лет — подсказка о детском разборе для родителя
   const age = date ? ageAt({ d: date.d, m: date.m, y: date.y, ...now }) : null;
@@ -205,7 +215,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
         Твои числа одним связным текстом: характер, сильные стороны, призвание, квадрат Пифагора, любовь и работа, личный год и прогноз на двенадцать месяцев вперёд.
       </p>
       <p className="chip mt-4">
-        Бесплатно — первые разделы · полный разбор {RAZBOR.price} ₽ · {RAZBOR_TOC.length} {plural(RAZBOR_TOC.length, ["раздел", "раздела", "разделов"])} · включая прогноз на 2027 год
+        Бесплатно — первые разделы · экспресс-план 2027 — {EXPRESS.price} ₽ · полный разбор — {RAZBOR.price} ₽ ({RAZBOR_TOC.length} {plural(RAZBOR_TOC.length, ["раздел", "раздела", "разделов"])})
       </p>
 
       <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-10 lg:items-start">
@@ -240,7 +250,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
 
           {teaser && date && (
             <section id="razbor-teaser" className="mt-10 scroll-mt-24">
-              <ScrollToResult key={`${date.iso}|${name}`} id="razbor-teaser" when={!err} />
+              <ScrollToResult key={`${date.iso}|${name}`} id="razbor-teaser" when={!rawErr} />
               <RazborGoal counter={counter} goal="razbor_teaser" />
               <div className="ornament mb-2">
                 <h2 className="text-2xl">
@@ -286,6 +296,95 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
               <RazborStickyCta price={RAZBOR.price} counter={counter} />
             </section>
           )}
+
+          <section id="express-oplata" className="mt-8 max-w-3xl scroll-mt-24">
+            <div className="card p-6 border-accent/40">
+              {date && teaser ? (
+                <p className="mb-4 rounded-lg border border-accent/40 bg-sunk px-4 py-2.5 text-sm">
+                  Экспресс-план для {teaser.date}{teaser.who ? ` · ${teaser.who}` : ""} рассчитан и откроется сразу после оплаты.
+                </p>
+              ) : null}
+              <div className="flex flex-col gap-6 md:grid md:grid-cols-[minmax(0,1fr)_17rem] md:items-start">
+                <div className="min-w-0">
+                  <p className="mono text-accent-text">Быстрый старт · Action Playbook</p>
+                  <h2 className="display text-2xl mt-1">{EXPRESS.short}</h2>
+                  <p className="display text-4xl mt-2">{EXPRESS.price} ₽</p>
+                  <p className="text-sm text-muted mt-2">
+                    Законченный план действий на ключевой переход в 2027 год: без перегруза, читается за 5 минут и остаётся по личной ссылке.
+                  </p>
+                  <ul className="mt-3 grid gap-1.5 text-sm">
+                    <li>✓ Главная энергия 2027 года под твоё число судьбы</li>
+                    <li>✓ Ключевая дата запуска и 3 сильных окна года</li>
+                    <li>✓ Главный риск периода и где нельзя спешить</li>
+                    <li>✓ 3 практических шага и короткий чек-лист</li>
+                  </ul>
+                </div>
+                <RazborPreview kind="express" href="#express-fragment" caption="Мини-разворот экспресс-плана ↓" className="max-md:order-first" />
+              </div>
+
+              <div id="express-fragment" className="mt-5 rounded-lg border border-line bg-surface p-4 text-sm scroll-mt-24">
+                <p className="mono text-xs text-muted">
+                  Мини-разворот готового ответа ({date && teaser ? teaser.date : `пример · ${SAMPLE_RAZBOR.name}`})
+                </p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-3">
+                  <div className="rounded border border-line/70 bg-bg/60 p-2.5">
+                    <p className="font-medium text-xs text-accent-text">1. Энергия 2027 · год {expressSnippet.yearNumber}</p>
+                    <p className="mt-1 text-xs text-muted line-clamp-4">{expressSnippet.yearTitle}. {expressSnippet.energy}</p>
+                  </div>
+                  <div className="rounded border border-line/70 bg-bg/60 p-2.5">
+                    <p className="font-medium text-xs text-accent-text">2. Ключевая дата и риск</p>
+                    <p className="mt-1 text-xs text-muted line-clamp-4">Опорная дата: {expressSnippet.keyDate}. Риск: {expressSnippet.risk}</p>
+                  </div>
+                  <div className="rounded border border-line/70 bg-bg/60 p-2.5">
+                    <p className="font-medium text-xs text-accent-text">3. Шаг 1 из плана</p>
+                    <p className="mt-1 text-xs text-muted line-clamp-4">{expressSnippet.step1}</p>
+                  </div>
+                </div>
+              </div>
+
+              {expressErr && rawErr === "email" && (
+                <p role="alert" className="text-sm mt-4 border-l-2 border-accent pl-3">Укажи e-mail — на него придут ссылка на «Экспресс-фокус 2027» и чек об оплате.</p>
+              )}
+
+              {expressErr && rawErr === "date" && (
+                <p role="alert" className="text-sm mt-4 border-l-2 border-accent pl-3">Сначала введи дату рождения в форме выше.</p>
+              )}
+
+              {expressErr && rawErr === "pay" && (
+                <p role="alert" className="text-sm mt-4 border-l-2 border-accent pl-3">
+                  Оплата временно недоступна. Попробуй чуть позже
+                  {contactEmail ? (
+                    <>
+                      {" "}или напиши нам: <a className="text-accent-text underline" href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+                    </>
+                  ) : (
+                    " или напиши нам — мы поможем."
+                  )}
+                </p>
+              )}
+
+              {date ? (
+                <RazborCheckoutForm counter={counter} goal="express_checkout_click" draft={{ key: "express", scope: date.iso, err: expressErr ? rawErr : undefined }}>
+                  <input type="hidden" name="product" value="express" />
+                  <input type="hidden" name="date" value={date.iso} />
+                  <input type="hidden" name="name" value={name} />
+                  <label className="grid gap-1 text-sm mt-5 max-w-sm">
+                    E-mail — пришлём сюда ссылку на экспресс-план и чек
+                    <input type="email" name="email" required autoComplete="email" maxLength={200} placeholder="you@example.ru" aria-invalid={(expressErr && rawErr === "email") || undefined} className="border border-line rounded-lg px-3 py-2 bg-surface min-w-0" />
+                  </label>
+                  <PayTrustList />
+                  <PayButtons price={PRODUCTS.express.price} />
+                  <p className="text-xs text-muted mt-3 max-w-md">
+                    Нажимая кнопку, ты принимаешь условия <Link href="/oferta" className="underline">оферты</Link>. Оплата через ЮKassa. Разовый платёж без подписок.
+                  </p>
+                </RazborCheckoutForm>
+              ) : (
+                <p className="mt-4">
+                  <a href="#forma" className="btn">Ввести дату для Экспресс-фокуса — {EXPRESS.price} ₽</a>
+                </p>
+              )}
+            </div>
+          </section>
 
           <section id="oplata" className="mt-6 max-w-3xl scroll-mt-24">
             <div className="card p-6 frame-gold">
@@ -438,6 +537,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
           points={[
             `${RAZBOR_TOC.length} ${plural(RAZBOR_TOC.length, ["раздел", "раздела", "разделов"])} · около 30 тысяч знаков · прогноз на 12 месяцев`,
             "Бесплатная часть откроется сразу, без регистрации.",
+            <Link key="express" href="#express-oplata" className="text-accent-text underline">Или начать с «Экспресс-фокуса 2027» за {EXPRESS.price} ₽</Link>,
             <Link key="primer" href={`${PATH}/primer`} className="text-accent-text underline">Посмотреть пример полного разбора</Link>,
           ]}
           href={date ? "#oplata" : "#forma"}

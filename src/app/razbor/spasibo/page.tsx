@@ -85,6 +85,8 @@ export default async function RazborThanksPage({ searchParams }: PageProps<"/raz
           ? { h1: "Оплата прошла, детский разбор готов", lead: "Спасибо! Детский разбор открывается по ссылке ниже.", open: "Открыть детский разбор" }
           : product === "cert"
             ? { h1: "Оплата прошла, сертификат готов", lead: "Спасибо! Сертификат на разбор открывается по ссылке ниже: получатель введёт свою дату рождения и имя и сразу получит разбор.", open: "Открыть сертификат" }
+          : product === "express"
+            ? { h1: "Оплата прошла, Экспресс-фокус 2027 готов", lead: "Спасибо! Твой план действий на 2027 год открывается по ссылке ниже.", open: "Открыть Экспресс-фокус" }
           : product === "pack"
             ? { h1: "Оплата прошла, разбор и совместимость готовы", lead: "Спасибо! В заказе два документа: разбор по дате рождения и совместимость пары — у каждого своя ссылка.", open: "Открыть разбор" }
             : { h1: "Оплата прошла, разбор готов", lead: state.gift ? "Спасибо! Подарочный разбор открывается по ссылке ниже." : "Спасибо! Твой личный разбор открывается по ссылке ниже.", open: "Открыть разбор" };
@@ -104,6 +106,18 @@ export default async function RazborThanksPage({ searchParams }: PageProps<"/raz
             <CopyLinkButton url={state.short ?? state.path} />
           </div>
           {state.gift ? <GiftNote gift={state.gift} link={state.short ?? state.path} /> : null}
+          {state.oto ? (
+            <div className="mt-5 rounded-lg border border-gold/60 bg-sunk p-4">
+              <p className="mono text-accent-text">Следующий шаг · Полный разбор 2027</p>
+              <p className="mt-1">
+                В экспресс-плане — ключевой фокус и 3 шага. Если захочется увидеть всю картину целиком: 16 разделов (~30 000 знаков), полный квадрат Пифагора, любовь, работу и подробный прогноз на каждый из 12 месяцев 2027 года — дата уже подставлена.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Link href={state.oto} className="btn">Открыть полный разбор — {PRODUCTS.razbor.price} ₽</Link>
+                <Link href="/razbor/primer?from=oto_express" className="btn btn-ghost">Посмотреть пример</Link>
+              </div>
+            </div>
+          ) : null}
           {state.upsell ? (
             <div className="mt-5 rounded-lg border border-line p-4">
               <p className="mono">Для двоих</p>

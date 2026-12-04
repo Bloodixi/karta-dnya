@@ -34,6 +34,7 @@ const WHAT: Record<Product, string> = {
   pack: "разбор по дате рождения вместе с совместимостью пары",
   child: "детский разбор",
   cert: "подарочный сертификат на разбор",
+  express: "экспресс-фокус 2027 по дате рождения",
 };
 
 async function send(o: Order): Promise<void> {

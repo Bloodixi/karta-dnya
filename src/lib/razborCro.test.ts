@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { razborHref } from "../components/RazborLink";
 import { buildRazbor, buildTeaser } from "./razbor";
+import { buildExpress, EXPRESS, expressPreviewSnippet } from "./razborExpress";
+import { razborUpsellPath } from "./razborProducts";
 import { resumePath } from "./razborResume";
 
 test("resumePath: без from поведение прежнее, с from добавляет параметр", () => {
@@ -18,6 +20,10 @@ test("resumePath: без from поведение прежнее, с from доб�
   const cert = { product: "cert" as const, date: "", name: "", date2: undefined, name2: undefined, gift: { from: "Оля" } };
   assert.equal(resumePath(cert), "/razbor#oplata");
   assert.equal(resumePath(cert, "resume"), "/razbor?from=resume#oplata");
+
+  const express = { product: "express" as const, date: "1990-05-17", name: "Анна", date2: undefined, name2: undefined, gift: undefined };
+  assert.equal(resumePath(express, "abandon"), "/razbor?d=1990-05-17&n=%D0%90%D0%BD%D0%BD%D0%B0&tier=express&from=abandon#express-oplata");
+  assert.equal(razborUpsellPath("1990-05-17", "Анна"), "/razbor?d=1990-05-17&n=%D0%90%D0%BD%D0%BD%D0%B0&from=oto_express#oplata");
 });
 
 test("razborHref: подставляет ?d=, &n= и #razbor-teaser при валидной дате", () => {
@@ -37,4 +43,26 @@ test("buildTeaser: раздел «Личный год» показывает в�
   const teaserGod = buildTeaser(input).sections.find((s) => s.id === "god")!;
   assert.ok(fullFirst && fullFirst.kind === "p");
   assert.deepEqual(teaserGod.blocks, [fullFirst]);
+});
+
+test("buildExpress и expressPreviewSnippet: трипвайер 149 ₽ содержит код, энергию, дату, риск и 3 шага", () => {
+  assert.equal(EXPRESS.price, 149);
+  const input = { d: 14, m: 3, y: 1992, name: "Мария", yr: 2026, mo: 12, v: 1 };
+  const doc = buildExpress(input);
+  assert.equal(doc.who, "Мария");
+  assert.equal(doc.date, "14.03.1992");
+  assert.deepEqual(
+    doc.sections.map((s) => s.id),
+    ["chisla", "energiya", "data", "risk", "shagi", "cheklist"],
+  );
+  const shagi = doc.sections.find((s) => s.id === "shagi")!;
+  const listBlock = shagi.blocks.find((b) => b.kind === "list");
+  assert.ok(listBlock && listBlock.kind === "list" && listBlock.items.length === 3);
+
+  const snip = expressPreviewSnippet(input);
+  assert.equal(snip.yearNumber, 1);
+  assert.ok(snip.keyDate.includes("декабря 2026"));
+  assert.ok(snip.energy.length > 20);
+  assert.ok(snip.risk.length > 20);
+  assert.ok(snip.step1.length > 20);
 });

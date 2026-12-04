@@ -20,7 +20,7 @@ export default function RefundPage() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <Breadcrumbs items={[{ href: PATH, label: "Возврат" }]} />
       <h1 className="text-3xl md:text-4xl">Возврат оплаты</h1>
-      <p className="text-muted mt-2 max-w-2xl">Условия возврата за «{RAZBOR.title}», «{PRODUCTS.compat.title}» ({PRODUCTS.compat.price} ₽), пакет «Разбор + совместимость» ({PRODUCTS.pack.price} ₽) и «{PRODUCTS.child.title}» ({PRODUCTS.child.price} ₽). Полные условия покупки — в <Link href="/oferta" className="text-accent underline">публичной оферте</Link>.</p>
+      <p className="text-muted mt-2 max-w-2xl">Условия возврата за «{RAZBOR.title}», «{PRODUCTS.express.short}» ({PRODUCTS.express.price} ₽), «{PRODUCTS.compat.title}» ({PRODUCTS.compat.price} ₽), пакет «Разбор + совместимость» ({PRODUCTS.pack.price} ₽) и «{PRODUCTS.child.title}» ({PRODUCTS.child.price} ₽). Полные условия покупки — в <Link href="/oferta" className="text-accent underline">публичной оферте</Link>.</p>
 
       <div className="prose mt-8">
         <SellerDraftNotice />

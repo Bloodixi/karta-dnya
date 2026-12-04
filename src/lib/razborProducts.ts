@@ -4,10 +4,11 @@
  */
 import { buildChild, CHILD } from "./razborChild";
 import { buildCompat, COMPAT } from "./razborCompat";
+import { buildExpress, EXPRESS } from "./razborExpress";
 import { buildRazbor, envPrice, RAZBOR, type RazborDoc } from "./razbor";
 import type { DocToken } from "./razborToken";
 
-export type Product = "razbor" | "compat" | "pack" | "child" | "cert";
+export type Product = "razbor" | "compat" | "pack" | "child" | "cert" | "express";
 
 export type ProductInfo = {
   /** Название на странице и в описании платежа. */
@@ -34,11 +35,12 @@ export const PRODUCTS: Record<Product, ProductInfo> = {
   child: { title: CHILD.title, short: CHILD.short, price: CHILD.price, path: "/razbor-rebenka", receipt: "Детский разбор по дате рождения (karta-dnya.ru)" },
   // сертификат без даты рождения: получатель сам вводит дату по ссылке из письма, заказ становится разбором (cert_at)
   cert: { title: "Сертификат на разбор по дате рождения", short: "Сертификат на разбор", price: RAZBOR.price, path: "/razbor", receipt: "Сертификат на разбор по дате рождения (karta-dnya.ru)" },
+  express: { title: EXPRESS.title, short: EXPRESS.short, price: EXPRESS.price, path: "/razbor", receipt: "Экспресс-фокус 2027 по дате рождения (karta-dnya.ru)" },
 };
 
 /** Продукт из заказа, токена или metadata: всё незнакомое (и отсутствие поля в старых заказах) — обычный разбор. */
 export function productOf(v: unknown): Product {
-  return v === "compat" || v === "pack" || v === "child" || v === "cert" ? v : "razbor";
+  return v === "compat" || v === "pack" || v === "child" || v === "cert" || v === "express" ? v : "razbor";
 }
 
 /** Доплата за совместимость к разбору в пакете (690 − 490 = 200 ₽). */
@@ -49,9 +51,19 @@ export function compatUpsellPath(date: string): string {
   return /^\d{4}-\d{2}-\d{2}$/.test(date) ? `${PRODUCTS.compat.path}?a=${date}` : PRODUCTS.compat.path;
 }
 
-/** Документ по ссылке: разбор, совместимость или детский разбор. */
+/** OTO-апселл после экспресс-плана: страница полного разбора с подставленной датой и именем. */
+export function razborUpsellPath(date: string, name?: string, from = "oto_express"): string {
+  const q = new URLSearchParams();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(date)) q.set("d", date);
+  if (name?.trim()) q.set("n", name.trim());
+  if (from) q.set("from", from);
+  const s = q.toString();
+  return `${PRODUCTS.razbor.path}${s ? `?${s}` : ""}#oplata`;
+}
+
+/** Документ по ссылке: разбор, совместимость, детский или экспресс-фокус. */
 export function buildDoc(t: DocToken): RazborDoc {
-  return t.p === "compat" ? buildCompat(t.input) : t.p === "child" ? buildChild(t.input) : buildRazbor(t.input);
+  return t.p === "compat" ? buildCompat(t.input) : t.p === "child" ? buildChild(t.input) : t.p === "express" ? buildExpress(t.input) : buildRazbor(t.input);
 }
 
 /** Тексты страницы результата по виду документа. */
@@ -76,5 +88,12 @@ export const DOC_PAGE: Record<DocToken["p"], { title: string; description: strin
     kicker: "детский разбор для родителя",
     dates: "дата рождения",
     disclaimer: "Разбор носит развлекательный и ознакомительный характер и не является консультацией психолога, педагога или врача. Решения остаются за тобой.",
+  },
+  express: {
+    title: EXPRESS.title,
+    description: "Экспресс-фокус 2027 по дате рождения: главная энергия периода, ключевая дата, главный риск и три практических шага. Страница доступна только по ссылке.",
+    kicker: "экспресс-фокус 2027",
+    dates: "дата рождения",
+    disclaimer: "Экспресс-разбор носит развлекательный и ознакомительный характер и не является консультацией специалиста. Решения остаются за тобой.",
   },
 };
