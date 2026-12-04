@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 import Form from "next/form";
 import Link from "next/link";
+import ArticleLinks from "@/components/ArticleLinks";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import NumerologyNav from "@/components/NumerologyNav";
 import RazborCta from "@/components/RazborCta";
 import { DateField, FormError, ShareLink, TextField } from "@/components/NumerologyFields";
+import { authorJsonLd, horoscopeAuthor } from "@/lib/authors";
 import { getBirthdayNumbers, getLuckyNumbers, getNameNumbers, getNumerology, getPersonalYears } from "@/lib/content";
 import { birthdayNumber, cleanName, currentYearMsk, destinyNumber, formatDate, isMaster, luckyNumbers, nameNumbers, parseDate, personalYear } from "@/lib/numerology";
-import { SITE } from "@/lib/site";
+import { orgJsonLd, SITE } from "@/lib/site";
 
 const PATH = "/numerologiya/po-date-rozhdeniya";
 
@@ -61,7 +63,7 @@ export default async function NumerologyByDatePage({ searchParams }: PageProps<t
             <p className="text-xs text-muted mt-1">{destiny.steps.join(" → ")}</p>
             {dInfo && <p className="text-sm mt-3">{dInfo.description}</p>}
             {isMaster(destiny.number) && <p className="text-sm mt-2 text-accent">У вас мастер-число. <Link href="/numerologiya/master-chisla" className="underline">Что это значит</Link></p>}
-            <p className="text-sm mt-3"><Link href={`/chislo-sudby/${destiny.number}`} className="text-accent underline">Подробнее о числе {destiny.number}</Link></p>
+            <p className="text-sm mt-3"><Link href={`/chislo-sudby/${destiny.number}?d=${date.iso}`} className="text-accent underline">Подробнее о числе {destiny.number}</Link></p>
           </div>
           <div className="card p-5">
             <p className="mono">Число дня рождения</p>
@@ -109,7 +111,7 @@ export default async function NumerologyByDatePage({ searchParams }: PageProps<t
         </div>
         <p className="mt-4 flex flex-wrap gap-2">
           <Link href={`/numerologiya/sovmestimost?a=${date.iso}`} className="btn btn-ghost">Проверить совместимость с партнёром</Link>
-          <Link href="/kvadrat-pifagora" className="btn btn-ghost">Квадрат Пифагора</Link>
+          <Link href={`/kvadrat-pifagora?d=${date.iso}`} className="btn btn-ghost">Квадрат Пифагора</Link>
           <Link href={`/matrica-sudby?d=${date.iso}`} className="btn btn-ghost">Матрица судьбы</Link>
         </p>
         <ShareLink path={`https://karta-dnya.ru${PATH}${query}`} />
@@ -149,13 +151,69 @@ export default async function NumerologyByDatePage({ searchParams }: PageProps<t
         <p>День и месяц рождения складываются с текущим годом. Получается число от 1 до 9, которое описывает этап девятилетнего цикла: начало, рост, перемены, итоги. Подробнее в <Link href="/numerologiya/lichnyy-god">калькуляторе личного года</Link> и в <Link href="/numerologiya/2027">нумерологическом прогнозе на 2027 год</Link>.</p>
         <h3>Счастливые числа</h3>
         <p>Число судьбы, сведённое к 1–9, и ряд чисел, которые к нему сводятся (например, 3, 12, 21, 30). Это числа, которые по традиции считают удачными для важных дат и выборов. Подробнее на странице <Link href="/numerologiya/schastlivoe-chislo">счастливого числа</Link>.</p>
-        <h2>Как мы считаем</h2>
-        <p>Все цифры даты складываются подряд: 14.03.1987 → 1 + 4 + 0 + 3 + 1 + 9 + 8 + 7 = 33, это мастер-число, оно остаётся. Для 25.11.1990 сумма 28 → 2 + 8 = 10 → 1. Некоторые школы складывают день, месяц и год по отдельности, и результат может отличаться, поэтому на странице <Link href="/numerologiya/master-chisla">мастер-чисел</Link> мы показываем оба способа. Для имени используется таблица по порядку алфавита: А, И, С, Ъ = 1; Б, Й, Т, Ы = 2 и так далее. Латинские буквы считаются по пифагорейской таблице.</p>
+        <h2>Как считается нумерология по дате рождения</h2>
+        <p>Все цифры даты рождения складываются подряд до одной цифры: например, 14.03.1987 даёт 1 + 4 + 0 + 3 + 1 + 9 + 8 + 7 = 33. Мастер-числа 11, 22 и 33 не сворачиваются дальше. Для расчёта по имени буквы переводятся в цифры по таблице русского алфавита и суммируются отдельно для всех букв, гласных и согласных.</p>
+        <div className="overflow-x-auto not-prose my-6">
+          <table className="w-full text-sm border-collapse card">
+            <thead>
+              <tr className="border-b border-border text-left">
+                <th className="p-3">Показатель</th>
+                <th className="p-3">Формула расчёта</th>
+                <th className="p-3">Что показывает</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr className="border-b border-border/60">
+                <td className="p-3 font-medium">Число судьбы</td>
+                <td className="p-3">Сумма всех цифр даты (11, 22, 33 сохраняются)</td>
+                <td className="p-3">Главный вектор жизни, характер и таланты</td>
+              </tr>
+              <tr className="border-b border-border/60">
+                <td className="p-3 font-medium">Число дня рождения</td>
+                <td className="p-3">День месяца, свёрнутый до 1–9, 11 или 22</td>
+                <td className="p-3">Заметная черта характера и стиль действий</td>
+              </tr>
+              <tr className="border-b border-border/60">
+                <td className="p-3 font-medium">Числа имени, души, личности</td>
+                <td className="p-3">Сумма всех букв, гласных и согласных имени</td>
+                <td className="p-3">Проявление в социуме и внутренние мотивы</td>
+              </tr>
+              <tr className="border-b border-border/60">
+                <td className="p-3 font-medium">Личный год</td>
+                <td className="p-3">День + месяц рождения + текущий год</td>
+                <td className="p-3">Тема и ритм текущего этапа (цикл 1–9)</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-medium">Счастливые числа</td>
+                <td className="p-3">Число судьбы (1–9) и кратные ему по сумме цифр</td>
+                <td className="p-3">Числа, которые связывают с удачными датами</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Некоторые школы складывают день, месяц и год по отдельности, и результат может отличаться, поэтому на странице <Link href="/numerologiya/master-chisla">мастер-чисел</Link> мы показываем оба способа. Для имени используется таблица по порядку алфавита: А, И, С, Ъ = 1; Б, Й, Т, Ы = 2 и так далее. Латинские буквы считаются по пифагорейской таблице.</p>
         <p>Нумерология — это способ поговорить с собой о характере и этапах жизни, а не прогноз и не диагноз. Результаты стоит читать как подсказку, а решения принимать самостоятельно. Для полноты портрета посмотрите также <Link href="/kvadrat-pifagora">квадрат Пифагора</Link>, <Link href="/matrica-sudby">матрицу судьбы</Link> с 22 арканами и <Link href="/numerologiya/sovmestimost">совместимость по дате рождения</Link>, а для родителей детей до 18 лет — <Link href="/razbor-rebenka">детский разбор по дате рождения</Link>.</p>
       </section>
 
+      <ArticleLinks path={PATH} />
       <Faq items={FAQ} />
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Калькулятор нумерологии по дате рождения и имени", url: `${SITE.url}${PATH}`, applicationCategory: "LifestyleApplication", operatingSystem: "Any", inLanguage: "ru", offers: { "@type": "Offer", price: "0", priceCurrency: "RUB" } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Калькулятор нумерологии по дате рождения и имени", url: `${SITE.url}${PATH}`, dateModified: "2026-12-01", applicationCategory: "LifestyleApplication", operatingSystem: "Any", inLanguage: "ru", offers: { "@type": "Offer", price: "0", priceCurrency: "RUB" } }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: "Нумерология по дате рождения и имени: полный расчёт онлайн",
+          description: metadata.description,
+          inLanguage: "ru",
+          dateModified: "2026-12-01",
+          mainEntityOfPage: `${SITE.url}${PATH}`,
+          author: (() => {
+            const a = horoscopeAuthor();
+            return a ? authorJsonLd(a) : orgJsonLd();
+          })(),
+          publisher: orgJsonLd(),
+        }}
+      />
       <NumerologyNav current={PATH} />
     </div>
   );

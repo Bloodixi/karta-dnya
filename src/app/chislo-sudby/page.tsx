@@ -58,11 +58,39 @@ export default function DestinyPage() {
           Подробнее: {articles.map((a, i) => <span key={a.slug}>{i > 0 && ", "}<Link className="text-accent-text underline" href={`/numerologiya/${a.slug}`}>{a.title}</Link></span>)}.
         </p>
       )}
+      <section className="prose mt-10">
+        <h2>Как считается число судьбы</h2>
+        <p>Чтобы рассчитать число судьбы, сложите все цифры полной даты рождения подряд и сводите сумму к однозначному числу от 1 до 9. Исключение составляют мастер-числа 11, 22 и 33 — их не сворачивают дальше. Например, для даты 14.03.1987 сумма 1 + 4 + 0 + 3 + 1 + 9 + 8 + 7 = 33 остаётся мастер-числом 33.</p>
+        {numbers.length > 0 && (
+          <div className="overflow-x-auto not-prose my-6">
+            <table className="w-full text-sm border-collapse card">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-3">Число</th>
+                  <th className="p-3">Значение</th>
+                  <th className="p-3">Краткое описание</th>
+                </tr>
+              </thead>
+              <tbody>
+                {numbers.map((n) => (
+                  <tr key={n.number} className="border-b border-border/60 last:border-b-0">
+                    <td className="p-3 font-medium whitespace-nowrap">
+                      <Link href={`/chislo-sudby/${n.number}`} className="text-accent-text underline">{n.number}</Link>
+                    </td>
+                    <td className="p-3 font-medium">{n.title}</td>
+                    <td className="p-3 text-muted">{n.description.slice(0, 120)}{n.description.length > 120 ? "…" : ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
       <ArticleLinks path="/chislo-sudby" />
       <RazborCta from="chislo-sudby" />
       <Faq items={DESTINY_FAQ} />
       <p className="mt-6 text-sm text-muted">Также посмотрите <Link className="text-accent-text underline" href="/numerologiya/lichnyy-god">калькулятор личного года</Link>, <Link className="text-accent-text underline" href="/numerologiya/2027">нумерологический прогноз на 2027 год</Link> и <Link className="text-accent-text underline" href="/razbor-rebenka">детский разбор по дате рождения</Link> для родителей.</p>
-      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Калькулятор числа судьбы", url: `${SITE.url}/chislo-sudby`, applicationCategory: "LifestyleApplication", operatingSystem: "Any", inLanguage: "ru", offers: { "@type": "Offer", price: "0", priceCurrency: "RUB" } }} />
+      <JsonLd data={{ "@context": "https://schema.org", "@type": "WebApplication", name: "Калькулятор числа судьбы", url: `${SITE.url}/chislo-sudby`, dateModified: "2026-12-01", applicationCategory: "LifestyleApplication", operatingSystem: "Any", inLanguage: "ru", offers: { "@type": "Offer", price: "0", priceCurrency: "RUB" } }} />
       <NumerologyNav current="/chislo-sudby" />
     </div>
   );

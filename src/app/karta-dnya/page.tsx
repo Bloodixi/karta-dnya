@@ -12,6 +12,7 @@ import { findTarotExtra } from "@/lib/content";
 import { ORG_ID, SITE, orgJsonLd } from "@/lib/site";
 import ArticleLinks from "@/components/ArticleLinks";
 import CardVideoBlock from "@/components/CardVideoBlock";
+import DivinationDayBlock from "@/components/DivinationDayBlock";
 
 export const revalidate = 1800;
 
@@ -85,7 +86,7 @@ export default function CardOfDayPage() {
               <p>
                 <Link href={`/taro/karty/${today.card.slug}`}>Подробнее о карте «{today.card.name}»</Link> · <Link href="/taro/karty">все 78 карт</Link> · <Link href="/taro">раздел Таро</Link>
               </p>
-              <p className="text-sm text-muted">Любите символы попроще? Посмотрите <Link href="/runy/runa-dnya">руну дня</Link> из Старшего Футарка. Прогноз для своего знака — в <Link href="/goroskop">гороскопе на сегодня</Link>, а народные приметы на этот день собраны в статье <Link href="/praktiki/primety-na-segodnya">приметы на сегодня</Link>.</p>
+              <p className="text-sm text-muted">Любите символы попроще? Посмотрите <Link href="/runy/runa-dnya">руну дня</Link> из Старшего Футарка. Прогноз для своего знака — в <Link href="/goroskop">гороскопе на сегодня</Link>, а народные приметы на этот день собраны в статье <Link href="/praktiki/primety-na-segodnya">приметы на сегодня</Link>. Перед раскладом можно также уточнить, <Link href="/taro/kogda-mozhno-gadat-po-lunnomu-kalendaryu">какой сегодня день для гадания</Link>.</p>
             </div>
             <TomorrowCard campaign="karta-dnya" className="mt-6" />
             <TelegramDaily campaign="karta-dnya" text="Карта дня, настроение знаков и Луна — в 8:00 по Москве. Коротко, спокойно и без рекламы." className="mt-4" />
@@ -94,6 +95,7 @@ export default function CardOfDayPage() {
       ) : (
         <p className="mt-6 text-muted">Колода готовится, загляните чуть позже.</p>
       )}
+      <DivinationDayBlock date={date} className="mt-8" />
       <ArticleLinks path="/karta-dnya" />
       <RazborCta from="karta-dnya" />
       <Faq items={FAQ} />
