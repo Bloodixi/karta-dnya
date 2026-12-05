@@ -7,6 +7,7 @@ import Link from "next/link";
 import TelegramDaily from "@/components/TelegramDaily";
 import Year2027Teaser from "@/components/Year2027";
 import HoroscopeGrid from "@/components/HoroscopeGrid";
+import DivinationDayBlock from "@/components/DivinationDayBlock";
 import { allHoroscopes, formatDateRu, todayKey } from "@/lib/daily";
 import { hubMeta } from "@/lib/horoscopeMeta";
 
@@ -27,6 +28,7 @@ export default function HoroscopePage() {
       <p className="text-muted mt-2 max-w-2xl">Короткий прогноз для каждого знака: настроение дня, любовь, дела и один совет. Выберите знак, чтобы прочитать подробнее, или переключите период.</p>
       <div className="mt-4"><PeriodNav current="segodnya" /></div>
       <HoroscopeGrid items={items} period="segodnya" />
+      <DivinationDayBlock date={date} className="mt-8" />
       <Year2027Teaser className="mt-8" />
       <p className="text-muted mt-6">Знак по году рождения — в <Link href="/kitayskiy-goroskop" className="underline">китайском гороскопе</Link>: двенадцать животных, пять стихий и символ 2027 года.</p>
       <TelegramDaily campaign="goroskop" text="Настроение знаков, карта дня и Луна — в 8:00 по Москве. Коротко и без рекламы." />

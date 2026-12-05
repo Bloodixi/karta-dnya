@@ -70,7 +70,7 @@ export default async function YesNoPage() {
       </section>
       {more && <ExtraText html={more.html} />}
       <section className="prose mt-8">
-        <p>Для более подробного ответа посмотрите <Link href="/taro/tri-karty">расклад на три карты</Link> или прочитайте <Link href="/taro/kak-nachat-gadat-na-taro">руководство для новичков</Link>. Если вопрос о заветной мечте, попробуйте <Link href="/taro/na-zhelanie">гадание на желание</Link>. Значения всех карт собраны в <Link href="/taro/karty">каталоге карт</Link>, а другие схемы — на странице <Link href="/taro/rasklady">все расклады Таро онлайн</Link>.</p>
+        <p>Для более подробного ответа посмотрите <Link href="/taro/tri-karty">расклад на три карты</Link> или прочитайте <Link href="/taro/kak-nachat-gadat-na-taro">руководство для новичков</Link>. Если вопрос о заветной мечте, попробуйте <Link href="/taro/na-zhelanie">гадание на желание</Link>. Значения всех карт собраны в <Link href="/taro/karty">каталоге карт</Link>, а другие схемы — на странице <Link href="/taro/rasklady">все расклады Таро онлайн</Link>. А чтобы выбрать удачное время для вопросов, посмотрите, <Link href="/taro/kogda-mozhno-gadat-po-lunnomu-kalendaryu">когда можно гадать по лунному календарю</Link>.</p>
       </section>
       <ArticleLinks path="/taro/da-net" />
       <Faq items={mergeFaq(FAQ, more?.faq)} />

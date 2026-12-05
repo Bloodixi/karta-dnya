@@ -286,6 +286,8 @@ const DREAM_RELATED: Record<string, { href: string; label: string; hint?: string
     { href: "/sonnik/rebenok", label: "Ребёнок", hint: "образ детства и новых начинаний" },
     { href: "/sonnik/mladenets", label: "Младенец", hint: "к чему снится малыш" },
     { href: "/praktiki/dnevnik-snov", label: "Дневник снов: как вести и расшифровывать", hint: "практика работы со снами" },
+    { href: "/astrologiya/detskiy-goroskop-po-date-rozhdeniya", label: "Детский гороскоп по дате рождения", hint: "характер и таланты ребёнка" },
+    { href: "/razbor-rebenka", label: "Персональный разбор ребёнка", hint: "подробная натальная карта" },
   ],
   rebenok: [
     { href: "/sonnik/rebenok-plachet", label: "Ребёнок плачет", hint: "к чему снится плач ребёнка" },

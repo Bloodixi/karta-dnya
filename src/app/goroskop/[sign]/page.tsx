@@ -19,7 +19,9 @@ import TelegramDaily from "@/components/TelegramDaily";
 import { findTarot, findZodiac, getStones, getZodiac } from "@/lib/content";
 import { signCardOfDay, ZODIAC_ARCANA } from "@/lib/tarot-links";
 import { hubMeta, signMeta } from "@/lib/horoscopeMeta";
+import { dayInfo, PHASES } from "@/lib/moon";
 import { allHoroscopes, horoscopeFor, PERIODS, PERIOD_KEYS, periodLabel, todayKey, type PeriodKey } from "@/lib/daily";
+import { canonicalPairSlug } from "@/lib/compat";
 
 export const revalidate = 1800;
 export const dynamicParams = false;
@@ -87,6 +89,7 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
   if (isPeriod(sign)) {
     const items = allHoroscopes(sign, date);
     const periodDate = items[0]?.key ?? date;
+    const moonTomorrow = sign === "zavtra" ? dayInfo(periodDate) : null;
     const periodHeading = sign === "god" ? `Гороскоп на ${periodLabel(sign, date)}` : `Гороскоп ${PERIODS[sign].title}: ${periodLabel(sign, date)}`;
     return (
       <div className="mx-auto max-w-6xl px-4 py-8">
@@ -97,6 +100,13 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
         <section className="card p-4 md:p-5 mt-6" aria-labelledby="period-answer">
           <h2 id="period-answer" className="text-lg font-semibold">Что важно знать о гороскопе {PERIODS[sign].title}</h2>
           <p className="text-sm text-muted mt-1.5">{periodAnswer[sign]}</p>
+          {moonTomorrow && (
+            <p className="text-sm text-muted mt-2">
+              Лунный ориентир на завтра: {moonTomorrow.lunarDay}-й лунный день, {PHASES[moonTomorrow.phase].name.toLowerCase()}, Луна в знаке {moonTomorrow.sign.name}.{" "}
+              <Link href="/razbor" className="text-accent hover:underline">Персональный разбор натальной карты</Link>{" "}
+              покажет, какие сферы затронет день именно у вас.
+            </p>
+          )}
         </section>
         {sign === "god" && <Year2027Teaser />}
         <HoroscopeGrid items={items} period={sign} />
@@ -173,8 +183,8 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
         <p>{z.health}</p>
         <h2>Совместимость</h2>
         <p>
-          Лучше всего: {z.compatibility.best.map((s, i) => { const o = name(s); return o ? <span key={s}>{i > 0 && ", "}<Link href={`/sovmestimost/${z.slug}-${s}`}>{o.name}</Link></span> : null; })}.
-          Сложнее: {z.compatibility.hard.map((s, i) => { const o = name(s); return o ? <span key={s}>{i > 0 && ", "}<Link href={`/sovmestimost/${z.slug}-${s}`}>{o.name}</Link></span> : null; })}.
+          Лучше всего: {z.compatibility.best.map((s, i) => { const o = name(s); return o ? <span key={s}>{i > 0 && ", "}<Link href={`/sovmestimost/${canonicalPairSlug(z, o)}`}>{o.name}</Link></span> : null; })}.
+          Сложнее: {z.compatibility.hard.map((s, i) => { const o = name(s); return o ? <span key={s}>{i > 0 && ", "}<Link href={`/sovmestimost/${canonicalPairSlug(z, o)}`}>{o.name}</Link></span> : null; })}.
           {" "}<Link href="/sovmestimost">Проверить любую пару →</Link>
         </p>
         <h2>Талисманы</h2>

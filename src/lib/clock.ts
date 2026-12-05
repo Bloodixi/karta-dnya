@@ -96,35 +96,34 @@ export function clockSpellings(time: string): string[] {
 /** Перечисление «а, б, в и г». */
 const listRu = (xs: string[]) => (xs.length > 1 ? `${xs.slice(0, -1).join(", ")} и ${xs[xs.length - 1]}` : xs[0] || "");
 
-/** Title под намерение «что значит 12:21 на часах»: время в начале, ответ на вопрос, не длиннее 60 знаков. */
+/** Title под намерение «что значит 12:21 на часах»: время и конкретный смысл c.title, не длиннее 60 знаков. */
 export function clockTitle(c: ClockNumber): string | { absolute: string } {
   const t = c.time;
+  const meaning = c.title.trim().toLowerCase();
   const opts = [
-    `${t} на часах — что значит: знак в любви и совет дня`,
-    `${t} на часах — что значит в любви и совет дня`,
+    `${t} на часах: ${meaning} — в любви и делах`,
+    `${t} на часах: ${meaning} — что значит`,
+    `${t} на часах: ${meaning}`,
     `${t} на часах — что значит`,
   ];
   return { absolute: opts.find((o) => o.length <= 60) || opts[opts.length - 1] };
 }
 
-/** Description до 155 знаков: время, его смысл по ключевым словам, затем повод открыть страницу. */
+/** Description до 155 знаков: начинается с сути c.short, затем значение времени в любви и делах. */
 export function clockDescription(c: ClockNumber): string {
-  const t = c.time, n = compactTime(c.time);
-  const k = CLOCK_KINDS[c.kind];
+  const t = c.time;
+  const rawShort = c.short.trim();
+  const short = /[.!?]$/.test(rawShort) ? rawShort : `${rawShort}.`;
   const hooks = [
-    `Что оно говорит об отношениях, какой шаг сделать сегодня и почему ${n} попадается снова.`,
-    `Что оно говорит об отношениях и какой шаг сделать сегодня.`,
-    `Что оно говорит о любви и совет на день.`,
+    `Что значит ${t} на часах в любви, делах и какой шаг сделать сегодня.`,
+    `Что значит ${t} на часах в любви и совет на день.`,
+    `Значение ${t} на часах и совет дня.`,
   ];
-  const opts: string[] = [];
-  for (let i = Math.min(3, c.keywords.length); i >= 1; i--) {
-    const kw = listRu(c.keywords.slice(0, i));
-    for (const h of hooks) opts.push(`${t} на часах — ${k.time}: ${kw}. ${h}`);
-  }
-  const ok = opts.find((o) => o.length >= 130 && o.length <= 155);
+  const opts = hooks.map((h) => `${short} ${h}`);
+  const ok = opts.find((o) => o.length >= 120 && o.length <= 155);
   if (ok) return ok;
   const fit = opts.filter((o) => o.length <= 155).sort((a, b) => b.length - a.length);
-  return fit[0] || opts[opts.length - 1].slice(0, 155);
+  return fit[0] || short.slice(0, 155);
 }
 
 const OFTEN_RE = /(часто|постоянно|регулярно|каждый день)/i;
