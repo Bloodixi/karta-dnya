@@ -30,8 +30,9 @@ export function resumePath(o: Pick<Order, "product" | "date" | "name" | "date2" 
       if (name2) q.set("n2", name2);
     }
   }
-  if (o.gift && product !== "pack" && product !== "cert") q.set("g", "1");
+  if (o.gift && product !== "pack" && product !== "cert" && product !== "express") q.set("g", "1");
+  if (product === "express") q.set("tier", "express");
   if (from) q.set("from", from);
   const s = q.toString();
-  return `${PRODUCTS[product].path}${s ? `?${s}` : ""}#oplata`;
+  return `${PRODUCTS[product].path}${s ? `?${s}` : ""}${product === "express" ? "#express-oplata" : "#oplata"}`;
 }

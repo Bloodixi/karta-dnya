@@ -122,7 +122,7 @@ export async function mailBuyer(order: Order): Promise<{ sent?: boolean; error?:
   const pm = productMail(order);
   const links = extraLinks(order);
   // в подарке имя — получателя, в детском разборе — ребёнка, в совместимости — одного из пары: обращаемся без имени
-  const hello = name && !gift && !(pm && order.product !== "pack") ? `${name}, здравствуй!` : "Здравствуй!";
+  const hello = name && !gift && !(pm && order.product !== "pack" && order.product !== "express") ? `${name}, здравствуй!` : "Здравствуй!";
   // имя получателя в родительном («для Ольги», «для Анны и Сергея»); детский разбор и неуверенное склонение — без имени
   const gen = genitiveOf(productOf(order.product), name, cleanName(order.name2 || ""));
   const forName = gen ? ` для ${gen}` : "";
@@ -140,8 +140,8 @@ export async function mailBuyer(order: Order): Promise<{ sent?: boolean; error?:
       : "Письмо получателю мы не отправляем: передай ссылку сам(а) — так, как тебе удобно.";
   const mainTitle = pm?.mainTitle ?? (gift ? "Главное из разбора" : "Главное о тебе");
   const main = pm && order.product !== "pack" ? pm.main : razborHighlights(order.token);
-  // PDF-буклет есть только у разбора (и пакета, где первый документ — разбор); совместимость и детский — без вложения
-  const booklet = order.product === "compat" || order.product === "child" ? null : await bookletAttachment(order, name);
+  // PDF-буклет есть только у разбора (и пакета, где первый документ — разбор); совместимость, детский и экспресс — без вложения
+  const booklet = order.product === "compat" || order.product === "child" || order.product === "express" ? null : await bookletAttachment(order, name);
   const r = receiptView(order);
   const inline: Inline[] = r ? [{ cid: "qr@karta-dnya.ru", filename: `chek-${r.number}.png`, content: await qrPng(r.fnsUrl), contentType: "image/png" }] : [];
   const receiptText = r
@@ -540,9 +540,9 @@ function freePartUrl(order: Order): string {
 export async function mailYearly(order: Order): Promise<{ sent?: boolean; error?: string }> {
   if (!order.email || !mailReady()) return { error: "нет адреса или почты" };
   const product = productOf(order.product);
-  const name = product === "razbor" || product === "pack" || product === "cert" ? cleanName(order.name || "") : "";
+  const name = product === "razbor" || product === "pack" || product === "cert" || product === "express" ? cleanName(order.name || "") : "";
   const hello = name ? `${name}, здравствуй!` : "Здравствуй!";
-  const what = product === "compat" ? "совместимость пары" : product === "child" ? "детский разбор" : "разбор по дате рождения";
+  const what = product === "compat" ? "совместимость пары" : product === "child" ? "детский разбор" : product === "express" ? "экспресс-фокус 2027" : "разбор по дате рождения";
   const lead = `Почти год назад ты открыл(а) на «${SITE.name}» ${what}. Прогноз по месяцам из него подходит к концу, а впереди — новый личный год со своим тоном.`;
   const offer = "Бесплатная часть нового прогноза уже ждёт по ссылке — дата подставлена, ничего вводить не нужно. Полный текст на следующие двенадцать месяцев можно открыть там же.";
   const href = freePartUrl(order);

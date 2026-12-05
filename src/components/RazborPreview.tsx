@@ -16,9 +16,9 @@ function block<K extends Block["kind"]>(s: Section | undefined, kind: K): Extrac
   return s?.blocks.find((b): b is Extract<Block, { kind: K }> => b.kind === kind);
 }
 
-const KICKER: Record<SampleKind, string> = { razbor: "личный разбор", compat: "совместимость пары", child: "детский разбор" };
-const EXAMPLE: Record<SampleKind, string> = { razbor: "разбора", compat: "совместимости", child: "детского разбора" };
-const TITLE: Record<SampleKind, string> = { razbor: "Разбор по дате рождения", compat: "Совместимость пары", child: "Детский разбор" };
+const KICKER: Record<SampleKind, string> = { razbor: "личный разбор", compat: "совместимость пары", child: "детский разбор", express: "экспресс-фокус 2027" };
+const EXAMPLE: Record<SampleKind, string> = { razbor: "разбора", compat: "совместимости", child: "детского разбора", express: "экспресс-плана" };
+const TITLE: Record<SampleKind, string> = { razbor: "Разбор по дате рождения", compat: "Совместимость пары", child: "Детский разбор", express: "Экспресс-фокус 2027" };
 
 /** Мелкая моноширинная подпись страницы (как .mono, но в масштабе листа). */
 function Tiny({ children, className = "" }: { children: ReactNode; className?: string }) {
@@ -101,6 +101,24 @@ function Text({ doc, id, fallback }: { doc: RazborDoc; id: string; fallback: str
   );
 }
 
+function StepsList({ doc }: { doc: RazborDoc }) {
+  const s = find(doc, "shagi");
+  const items = block(s, "list")?.items.slice(0, 3) ?? [];
+  return (
+    <>
+      <p className="display text-[0.7rem] sm:text-[0.8rem] leading-tight">{s?.title ?? "3 практических шага"}</p>
+      <ol className="mt-1.5 border-t border-line">
+        {items.map((it, idx) => (
+          <li key={idx} className="grid grid-cols-[0.85rem_1fr] gap-x-1 py-1 border-b border-line">
+            <span className="display text-xs leading-none text-accent">{idx + 1}.</span>
+            <p className="text-[0.48rem] sm:text-[0.52rem] leading-snug line-clamp-3">{plain(it)}</p>
+          </li>
+        ))}
+      </ol>
+    </>
+  );
+}
+
 function Square({ doc }: { doc: RazborDoc }) {
   const s = find(doc, "kvadrat");
   const grid = block(s, "grid");
@@ -128,29 +146,42 @@ function Square({ doc }: { doc: RazborDoc }) {
  * `kind` — какой документ показываем; `href` — страница примера.
  * Размер: на телефоне веер ~15.5rem × 11rem, с sm — ~17rem × 12.75rem.
  */
-export default function RazborPreview({ kind, href, className = "" }: { kind: SampleKind; href: string; className?: string }) {
+export default function RazborPreview({ kind, href, caption, className = "" }: { kind: SampleKind; href?: string; caption?: string; className?: string }) {
   const doc = sampleDoc(kind);
+  const second = kind === "express" ? <Text doc={doc} id="energiya" fallback="Главная энергия" /> : <Numbers doc={doc} />;
   const third =
-    kind === "razbor" ? <Months doc={doc} /> : kind === "compat" ? <Text doc={doc} id="lyubov" fallback="Любовь и близость" /> : <Square doc={doc} />;
-  return (
-    <Link
-      href={href}
-      className={`group block no-print rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${className}`}
-    >
+    kind === "razbor"
+      ? <Months doc={doc} />
+      : kind === "compat"
+        ? <Text doc={doc} id="lyubov" fallback="Любовь и близость" />
+        : kind === "express"
+          ? <StepsList doc={doc} />
+          : <Square doc={doc} />;
+  const inner = (
+    <>
       <div aria-hidden="true" className="relative mx-auto w-[15.5rem] h-[11rem] sm:w-[17rem] sm:h-[12.75rem]">
         <Sheet className="left-0 -rotate-6 group-hover:-rotate-[8deg] group-hover:-translate-x-1 z-10">
           <Cover kind={kind} doc={doc} />
         </Sheet>
         <Sheet className="left-[4.25rem] sm:left-[4.5rem] -rotate-1 -translate-y-1 z-20">
-          <Numbers doc={doc} />
+          {second}
         </Sheet>
         <Sheet className="left-[8.5rem] sm:left-[9rem] rotate-[4deg] group-hover:rotate-[6deg] group-hover:translate-x-1 z-30">
           {third}
         </Sheet>
       </div>
       <span className="mono block text-center mt-2 !text-accent-text underline underline-offset-4 decoration-accent-text/40 group-hover:decoration-accent-text">
-        Пример {EXAMPLE[kind]} целиком
+        {caption ?? `Пример ${EXAMPLE[kind]} целиком`}
       </span>
+    </>
+  );
+  if (!href) return <div className={`group block no-print ${className}`}>{inner}</div>;
+  return (
+    <Link
+      href={href}
+      className={`group block no-print rounded focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${className}`}
+    >
+      {inner}
     </Link>
   );
 }

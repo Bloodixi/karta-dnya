@@ -5,13 +5,13 @@
 import { getPayment, recentPayments, type Payment, type Refund } from "./yookassa";
 import { getOrder, listOrders, patchOrder, processShared, refundOrder, settleOrder, type Order } from "./razborStore";
 import { escapeHtml as h, notifyPayment } from "./notify";
-import { makeChildToken, makeCompatToken, makeToken } from "./razborToken";
+import { makeChildToken, makeCompatToken, makeExpressToken, makeToken } from "./razborToken";
 import { issueReceipt } from "./razborReceipt";
 import { mailBuyer, mailGift, mailReceipt } from "./razborMail";
 import { umamiServerEvent } from "./umamiServer";
 import { certCode, giftDue, giftFromMetadata, giftTo, maskEmail } from "./razborGift";
 import type { RazborInput } from "./razbor";
-import { compatUpsellPath, PRODUCTS, productOf } from "./razborProducts";
+import { compatUpsellPath, PRODUCTS, productOf, razborUpsellPath, type Product } from "./razborProducts";
 import { resumePath } from "./razborResume";
 import { remindAbandoned } from "./razborAbandon";
 import { SITE } from "./site";
@@ -94,6 +94,7 @@ function secondFromPayment(p: Payment): { d: number; m: number; y: number; name?
 function tokensFromPayment(p: Payment, i: RazborInput, order: string): { token: string; token2?: string } | null {
   const product = productOf(p.metadata?.p);
   if (product === "child") return { token: makeChildToken(i, order) };
+  if (product === "express") return { token: makeExpressToken(i, order) };
   if (product === "razbor") return { token: makeToken(i, order) };
   const b = secondFromPayment(p);
   if (!b) return null;
@@ -313,7 +314,7 @@ export async function applyPayment(p: Payment): Promise<Order | null> {
           "",
           `${product === "cert" ? "Сертификат: дату и имя введёт получатель" : `${product === "child" ? "Дата рождения ребёнка" : "Дата рождения"}: ${h(order.date)}`}${order.name ? `\nИмя: ${h(order.name)}` : ""}${order.date2 ? `\nВторая дата: ${h(order.date2)}${order.name2 ? `, ${h(order.name2)}` : ""}` : ""}${order.email ? `\nE-mail: ${h(order.email)}` : ""}`,
           "",
-          `<a href="${h(url)}">Открыть ${product === "compat" ? "совместимость" : product === "cert" ? "сертификат" : "разбор"}</a>${order.token2 ? ` · <a href="${h(`${url}/para`)}">совместимость</a>` : ""}`,
+          `<a href="${h(url)}">Открыть ${product === "compat" ? "совместимость" : product === "cert" ? "сертификат" : product === "express" ? "экспресс-фокус" : "разбор"}</a>${order.token2 ? ` · <a href="${h(`${url}/para`)}">совместимость</a>` : ""}`,
           ...f.lines,
           `<i>Заказ ${h(order.id)} · платёж ${h(p.id)}</i>`,
         ].join("\n"),
@@ -374,11 +375,13 @@ export type OrderState = {
   amount?: number; // сумма оплаты, ₽ — для цели Метрики на странице «Спасибо» (у тестовой оплаты нет)
   /** Подарок: имя получателя, замаскированный адрес и день письма (нет адреса — ссылку передаёт покупатель). */
   gift?: { to: string; email?: string; at?: string; sent?: boolean };
-  product?: "razbor" | "compat" | "pack" | "child" | "cert";
+  product?: Product;
   /** Пакет: короткая ссылка на совместимость. */
   pair?: string;
   /** Допродажа после обычного разбора себе: совместимость с первой датой покупателя. */
   upsell?: string;
+  /** OTO-апселл после трипвайера express: переход к полному разбору с подставленной датой и именем. */
+  oto?: string;
   /** Не оплачен: страница продукта с формой, заполненной из заказа («Вернуться к оплате»). */
   resume?: string;
   /** Такого заказа нет: ни файла, ни платежа в ЮKassa (или номер не похож на номер заказа). */
@@ -422,5 +425,6 @@ export async function orderState(orderId: string, cookiePaymentId?: string, offl
     product,
     ...(product === "pack" && o.token2 ? { pair: `/r/${o.id}/para` } : {}),
     ...(product === "razbor" && !g ? { upsell: compatUpsellPath(o.date) } : {}),
+    ...(product === "express" && o.date ? { oto: razborUpsellPath(o.date, o.name) } : {}),
   };
 }

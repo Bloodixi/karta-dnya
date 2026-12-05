@@ -36,11 +36,17 @@ export function makeChildToken(i: RazborInput, orderId?: string): string {
   return seal({ p: "child", d: i.d, m: i.m, y: i.y, n: i.name || undefined, yr: i.yr, mo: i.mo, v: i.v, o: orderId || undefined });
 }
 
+/** Экспресс-фокус 2027 (трипвайер): p = "express", дата и имя. */
+export function makeExpressToken(i: RazborInput, orderId?: string): string {
+  return seal({ p: "express", d: i.d, m: i.m, y: i.y, n: i.name || undefined, yr: i.yr, mo: i.mo, v: i.v, o: orderId || undefined });
+}
+
 /** Документ по ссылке: какой продукт и его входные данные. */
 export type DocToken =
   | { p: "razbor"; input: RazborInput; order?: string }
   | { p: "compat"; input: CompatInput; order?: string }
-  | { p: "child"; input: RazborInput; order?: string };
+  | { p: "child"; input: RazborInput; order?: string }
+  | { p: "express"; input: RazborInput; order?: string };
 
 type Raw = Record<string, unknown>;
 
@@ -79,6 +85,7 @@ export function readDocToken(token: string): DocToken | null {
   if (!a) return null;
   if (o.p === undefined) return { p: "razbor", input: { d: a.d, m: a.m, y: a.y, name: a.name, yr, mo, v }, order };
   if (o.p === "child") return { p: "child", input: { d: a.d, m: a.m, y: a.y, name: a.name, yr, mo, v }, order };
+  if (o.p === "express") return { p: "express", input: { d: a.d, m: a.m, y: a.y, name: a.name, yr, mo, v }, order };
   if (o.p === "compat") {
     const b = person(o, "2");
     return b ? { p: "compat", input: { a, b, yr, mo, v }, order } : null;

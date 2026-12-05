@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 
 delete process.env.RAZBOR_SECRET; // вне production — dev-секрет, настоящий ключ не нужен
 
-import { makeChildToken, makeCompatToken, makeToken, readDocToken, readToken, tokenParam } from "./razborToken";
+import { makeChildToken, makeCompatToken, makeExpressToken, makeToken, readDocToken, readToken, tokenParam } from "./razborToken";
 
 const INPUT = { d: 17, m: 5, y: 1990, yr: 2026, mo: 10, v: 2, name: "Анна" };
 const ORDER = "AbCdEf123_-x";
@@ -69,15 +69,21 @@ test("верная подпись, но негодные данные — null",
   assert.equal(readDocToken(sealed({ d: 1, m: 1, y: 1990, yr: 2026, mo: 1, o: "../../etc" }))?.order, undefined);
 });
 
-test("совместимость и детский разбор не читаются как обычный разбор", () => {
+test("совместимость, детский и экспресс-фокус не читаются как обычный разбор", () => {
   const compat = makeCompatToken({ a: { d: 1, m: 2, y: 1990, name: "А" }, b: { d: 3, m: 4, y: 1991 }, yr: 2026, mo: 10, v: 1 }, ORDER);
   const child = makeChildToken(INPUT, ORDER);
+  const express = makeExpressToken(INPUT, ORDER);
   assert.equal(readToken(compat), null);
   assert.equal(readToken(child), null);
+  assert.equal(readToken(express), null);
   const c = readDocToken(compat)!;
   assert.equal(c.p, "compat");
   assert.equal(c.order, ORDER);
   assert.equal(readDocToken(child)?.p, "child");
+  const e = readDocToken(express)!;
+  assert.equal(e.p, "express");
+  assert.equal(e.order, ORDER);
+  assert.equal(e.input.name, "Анна");
 });
 
 test("RAZBOR_SECRET: короткий ключ в production — ошибка, свой ключ меняет подпись", () => {

@@ -5,11 +5,12 @@ import { cleanName, parseDate, type BirthDate } from "@/lib/numerology";
 import { ageAt, nowMsk, RAZBOR_VERSION } from "@/lib/razbor";
 import { CHILD_MAX_AGE, CHILD_VERSION, childReady } from "@/lib/razborChild";
 import { COMPAT_VERSION, compatReady } from "@/lib/razborCompat";
+import { EXPRESS_VERSION } from "@/lib/razborExpress";
 import { PAY_COOKIE, rememberOrder } from "@/lib/razborOrder";
 import { cleanEmail, giftMetadata, giftYm, parseGift } from "@/lib/razborGift";
 import { PRODUCTS, type Product } from "@/lib/razborProducts";
 import { patchOrder, saveOrder, type Gift, type Order } from "@/lib/razborStore";
-import { makeChildToken, makeCompatToken, makeToken } from "@/lib/razborToken";
+import { makeChildToken, makeCompatToken, makeExpressToken, makeToken } from "@/lib/razborToken";
 import { createPayment, yookassaReady } from "@/lib/yookassa";
 import { BodyTooLarge, readForm, tooLarge } from "@/lib/bodyLimit";
 import { clientIp, sharedRateLimit } from "@/lib/rateLimit";
@@ -29,9 +30,9 @@ function tooMany(back: string): Response {
   return new Response(html, { status: 429, headers: { "Content-Type": "text/html; charset=utf-8", "Retry-After": "600", "Cache-Control": "no-store" } });
 }
 
-/** Что заказывают: обычный разбор (по умолчанию, в том числе пакет с совместимостью), совместимость, детский разбор или сертификат. */
-type Kind = "razbor" | "compat" | "child" | "cert";
-const kindOf = (v: FormDataEntryValue | null): Kind => (v === "compat" || v === "child" || v === "cert" ? v : "razbor");
+/** Что заказывают: обычный разбор (по умолчанию, в том числе пакет с совместимостью), экспресс-фокус, совместимость, детский разбор или сертификат. */
+type Kind = "razbor" | "compat" | "child" | "cert" | "express";
+const kindOf = (v: FormDataEntryValue | null): Kind => (v === "compat" || v === "child" || v === "cert" || v === "express" ? v : "razbor");
 
 /** Данные заказа после проверки формы — или адрес возврата на форму с кодом ошибки. */
 type Parsed = {
@@ -112,6 +113,15 @@ function parse(form: FormData): { ok: Parsed } | { back: string } {
     return { ok: { product: "child", a, name, gift: g.gift, email, yearly, retry: `${base}?${again}` } };
   }
 
+  if (kind === "express") {
+    const a = own;
+    const base = PRODUCTS.express.path;
+    const again = `${a ? `d=${a.iso}&` : ""}${name ? `n=${enc(name)}&` : ""}tier=express`;
+    if (!a) return { back: `${base}?${again}&err=date` };
+    if (!email) return { back: `${base}?${again}&err=email` };
+    return { ok: { product: "express", a, name, email, yearly: false, retry: `${base}?${again}` } };
+  }
+
   // разбор: в подарок — дата получателя из своего поля (gift_date); в старой форме без этого поля — дата страницы
   const a = isGift && form.has("gift_date") ? parseDate(String(form.get("gift_date") ?? "")) : own;
   const pack = !isGift && form.get("pack") === "1";
@@ -144,8 +154,11 @@ export async function POST(req: Request) {
     return new Response("Bad request", { status: 400 });
   }
   const r = parse(form);
-  // сертификат оформляется в своём блоке на /razbor — туда и возвращаем
-  const redirect = (path: string) => NextResponse.redirect(new URL(`${path}${path.startsWith("/razbor?c=1") ? "#sertifikat" : "#oplata"}`, SITE.url), 303);
+  // сертификат оформляется в своём блоке на /razbor, экспресс-фокус — в своём
+  const redirect = (path: string) => {
+    const hash = path.startsWith("/razbor?c=1") ? "#sertifikat" : path.includes("tier=express") ? "#express-oplata" : "#oplata";
+    return NextResponse.redirect(new URL(`${path}${hash}`, SITE.url), 303);
+  };
   if ("back" in r) return redirect(r.back);
   const { product, a, name, b, name2, gift, email, yearly, retry } = r.ok;
   const info = PRODUCTS[product];
@@ -160,9 +173,9 @@ export async function POST(req: Request) {
   const { yr, mo } = giftYm(gift, nowMsk());
   const A = a ? { d: a.d, m: a.m, y: a.y, name: name || undefined } : null;
   const pair = A && b ? makeCompatToken({ a: A, b: { d: b.d, m: b.m, y: b.y, name: name2 || undefined }, yr, mo, v: COMPAT_VERSION }, order) : "";
-  const v = product === "compat" ? COMPAT_VERSION : product === "child" ? CHILD_VERSION : RAZBOR_VERSION;
+  const v = product === "compat" ? COMPAT_VERSION : product === "child" ? CHILD_VERSION : product === "express" ? EXPRESS_VERSION : RAZBOR_VERSION;
   // сертификат — без документа: дата, имя и ссылка появятся, когда получатель его активирует (/razbor/sertifikat)
-  const token = !A ? "" : product === "compat" ? pair : product === "child" ? makeChildToken({ ...A, yr, mo, v }, order) : makeToken({ ...A, yr, mo, v }, order);
+  const token = !A ? "" : product === "compat" ? pair : product === "child" ? makeChildToken({ ...A, yr, mo, v }, order) : product === "express" ? makeExpressToken({ ...A, yr, mo, v }, order) : makeToken({ ...A, yr, mo, v }, order);
   const draft: Order = {
     id: order, token, date: a?.iso ?? "", name, email,
     amount: info.price, status: "pending", payment_id: "", created_at: new Date().toISOString(), paid_at: "", yr, mo,
