@@ -11,7 +11,12 @@ export default function PairPicker({ signs, initial }: { signs: { slug: string; 
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (a && b) router.push(`/sovmestimost/${a}-${b}`);
+        if (a && b) {
+          const ia = signs.findIndex((s) => s.slug === a);
+          const ib = signs.findIndex((s) => s.slug === b);
+          const slug = ia <= ib ? `${a}-${b}` : `${b}-${a}`;
+          router.push(`/sovmestimost/${slug}`);
+        }
       }}
       className="card p-5 flex flex-wrap items-end gap-3"
     >

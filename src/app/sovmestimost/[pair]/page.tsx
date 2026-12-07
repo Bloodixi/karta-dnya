@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import CompatCta from "@/components/CompatCta";
 import Faq from "@/components/Faq";
@@ -15,7 +15,9 @@ import { allPairs, canonicalPairSlug, compatibility, parsePair } from "@/lib/com
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return allPairs().map((p) => ({ pair: p.slug }));
+  return allPairs()
+    .filter((p) => p.slug === canonicalPairSlug(p.a, p.b))
+    .map((p) => ({ pair: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/sovmestimost/[pair]">): Promise<Metadata> {
@@ -59,7 +61,8 @@ export default async function PairPage({ params }: PageProps<"/sovmestimost/[pai
   const signs = getZodiac();
   const sameA = signs.filter((b) => b.slug !== p.b.slug).slice(0, 11);
   const canonical = canonicalPairSlug(p.a, p.b);
-  const mirror = canonical !== pair;
+  if (canonical !== pair) permanentRedirect(`/sovmestimost/${canonical}`);
+  const mirror = false;
   const t = getZodiacPairText(canonical);
   // в данных heA: «он» — первый знак основного адреса, «она» — второй; заголовки строим в порядке текущего адреса
   const [heText, sheText] = mirror ? [t?.sheA ?? "", t?.heA ?? ""] : [t?.heA ?? "", t?.sheA ?? ""];

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { UMAMI_INTERNAL_URL } from "./src/lib/umami";
+import { allPairs, canonicalPairSlug } from "./src/lib/compat";
 
 // Префикс короткой ссылки → [utm_source, utm_medium].
 const SHORT_LINKS: Record<string, [string, string]> = {
@@ -96,6 +97,14 @@ const nextConfig: NextConfig = {
     { source: "/sonnik/k-chemu-snitsya-beremennost", destination: "/sonnik/beremennost", permanent: true },
     { source: "/sonnik/k-chemu-snitsya-byvshiy", destination: "/sonnik/byvshiy", permanent: true },
     { source: "/sonnik/k-chemu-snyatsya-umershie", destination: "/sonnik/umershiy-rodstvennik", permanent: true },
+    // 66 зеркал совместимости знаков зодиака → 301 на канонический адрес (в порядке зодиака).
+    ...allPairs()
+      .filter((p) => p.slug !== canonicalPairSlug(p.a, p.b))
+      .map((p) => ({
+        source: `/sovmestimost/${p.slug}`,
+        destination: `/sovmestimost/${canonicalPairSlug(p.a, p.b)}`,
+        statusCode: 301,
+      })),
   ],
 };
 
