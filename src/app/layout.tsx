@@ -10,6 +10,7 @@ import Metrika from "@/components/Metrika";
 import UmamiCounter from "@/components/UmamiCounter";
 import ServiceWorkerRegister from "@/components/ServiceWorkerRegister";
 import IosInstallHint from "@/components/IosInstallHint";
+import TgWebAppBridge from "@/components/TgWebAppBridge";
 import { ORG_ID, orgJsonLd, SITE } from "@/lib/site";
 
 const display = Prata({ variable: "--font-prata", subsets: ["latin", "cyrillic"], weight: "400" });
@@ -63,6 +64,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         {process.env.NODE_ENV === "production" && <UmamiCounter />}
         <ServiceWorkerRegister />
         <IosInstallHint />
+        <TgWebAppBridge />
       </body>
     </html>
   );

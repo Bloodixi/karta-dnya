@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { isTmaMode } from "@/components/TgWebAppBridge";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import BirthDateInput from "@/components/BirthDateInput";
@@ -46,6 +47,7 @@ export type CheckoutDraft = { key: string; scope: string; err?: string };
  */
 export function RazborCheckoutForm({ counter, goal = "razbor_checkout_click", draft, children }: { counter?: string; goal?: string; draft?: CheckoutDraft; children: ReactNode }) {
   const [busy, setBusy] = useState(false);
+  const [tmaError, setTmaError] = useState("");
   const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     const onShow = (e: PageTransitionEvent) => {
@@ -53,6 +55,17 @@ export function RazborCheckoutForm({ counter, goal = "razbor_checkout_click", dr
     };
     window.addEventListener("pageshow", onShow);
     return () => window.removeEventListener("pageshow", onShow);
+  }, []);
+
+  useEffect(() => {
+    const form = ref.current;
+    if (!form || !isTmaMode()) return;
+    const firstName = window.Telegram?.WebApp?.initDataUnsafe?.user?.first_name?.trim();
+    if (!firstName) return;
+    const nameInput = form.elements.namedItem("name");
+    if (nameInput instanceof HTMLInputElement && nameInput.type === "text" && !nameInput.value.trim()) {
+      nameInput.value = firstName;
+    }
   }, []);
 
   const key = draft ? `razbor-checkout-${draft.key}` : "";
@@ -79,18 +92,69 @@ export function RazborCheckoutForm({ counter, goal = "razbor_checkout_click", dr
     return () => form.removeEventListener("input", save);
   }, [key, scope, err]);
 
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    reachGoal(counter, goal);
+    if (!isTmaMode()) {
+      setBusy(true);
+      return;
+    }
+    e.preventDefault();
+    setTmaError("");
+    setBusy(true);
+    try {
+      window.Telegram?.WebApp?.HapticFeedback?.impactOccurred?.("heavy");
+    } catch {}
+    const form = e.currentTarget;
+    try {
+      const res = await fetch("/api/razbor/checkout", {
+        method: "POST",
+        body: new FormData(form),
+        headers: { Accept: "application/json" },
+      });
+      const data = (await res.json().catch(() => null)) as
+        | { ok?: boolean; url?: string; spasibo?: string; back?: string; error?: string }
+        | null;
+      if (res.ok && data?.ok && data.url && data.spasibo) {
+        const wa = window.Telegram?.WebApp;
+        if (wa?.openLink) {
+          wa.openLink(data.url);
+          const sep = data.spasibo.includes("?") ? "&" : "?";
+          window.location.assign(`${data.spasibo}${sep}tg_webapp=1`);
+        } else {
+          window.location.href = data.url;
+        }
+        return;
+      }
+      if (data?.back) {
+        window.location.assign(data.back);
+        return;
+      }
+      setTmaError(
+        res.status === 429
+          ? "Слишком много попыток оплаты. Подождите несколько минут и попробуйте снова."
+          : "Не удалось создать платёж. Проверьте поля формы и попробуйте ещё раз.",
+      );
+      setBusy(false);
+    } catch {
+      setTmaError("Ошибка сети при создании платежа. Проверьте соединение и попробуйте снова.");
+      setBusy(false);
+    }
+  };
+
   return (
     <form
       ref={ref}
       method="post"
       action="/api/razbor/checkout"
       aria-busy={busy}
-      onSubmit={() => {
-        reachGoal(counter, goal);
-        setBusy(true);
-      }}
+      onSubmit={handleSubmit}
       className={busy ? "opacity-70 pointer-events-none" : undefined}
     >
+      {tmaError ? (
+        <p role="alert" className="mb-3 text-sm text-red-600 dark:text-red-400">
+          {tmaError}
+        </p>
+      ) : null}
       {children}
     </form>
   );

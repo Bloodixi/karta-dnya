@@ -107,10 +107,36 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
               покажет, какие сферы затронет день именно у вас.
             </p>
           )}
+          {sign === "mesyats" && (
+            <div className="mt-3 space-y-3">
+              <p className="text-sm text-muted">
+                Сезонный ориентир на {periodLabel("mesyats", date)}: время подвести итоги уходящего года, спокойно завершить начатые дела и наметить главные опоры на 2027 год. Посмотрите{" "}
+                <Link href="/goroskop/2027" className="text-accent hover:underline">подробный прогноз на 2027 год</Link>{" "}
+                или закажите{" "}
+                <Link href="/razbor?tier=express#express-oplata" className="text-accent hover:underline">экспресс-разбор по дате рождения</Link>,
+                чтобы увидеть ключевые акценты перехода в новый год.
+              </p>
+              <div className="border-t border-border/60 pt-3">
+                <p className="text-xs font-medium uppercase tracking-wide text-muted mb-2">
+                  Быстрая сводка по 12 знакам на {periodLabel("mesyats", date)}
+                </p>
+                <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-1.5 text-sm">
+                  {items.map((h) => (
+                    <li key={h.sign.slug} className="truncate">
+                      <Link href={`/goroskop/${h.sign.slug}/mesyats`} className="font-medium text-accent hover:underline">
+                        {h.sign.symbol} {h.sign.name}
+                      </Link>
+                      <span className="text-muted"> — {h.advice}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
         </section>
-        {sign === "god" && <Year2027Teaser />}
+        {(sign === "god" || sign === "mesyats") && <Year2027Teaser />}
         <HoroscopeGrid items={items} period={sign} />
-        <RazborCta from="goroskop-period-hub" />
+        <RazborCta from={sign === "mesyats" ? "dekabr-2026" : "goroskop-period-hub"} />
         <Faq items={periodFaq(sign)} />
         {author && items.some((h) => h.source === "astro") && <AuthorCard author={author} note="гороскопы ведёт" className="mt-10" />}
         <JsonLd
