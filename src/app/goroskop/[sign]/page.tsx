@@ -185,10 +185,12 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
         <p className="text-sm text-muted mt-1.5">
           {z.name} — знак стихии «{z.element}» под управлением {z.planet} ({z.dates}). Сверьте{" "}
           <Link href={`/goroskop/${z.slug}/zavtra`} className="text-accent-text underline">прогноз на завтра</Link>,{" "}
+          <Link href="/goroskop/mesyats" className="text-accent-text underline">гороскоп на месяц</Link>,{" "}
           <Link href={`/goroskop/${z.slug}/2027`} className="text-accent-text underline">подробный гороскоп на 2027 год</Link> и{" "}
-          <Link href="/astrologiya/tranzity" className="text-accent-text underline">транзиты планет сегодня</Link>, а для индивидуального портрета —{" "}
+          <Link href="/astrologiya/tranzity" className="text-accent-text underline">транзиты планет сегодня</Link>, посмотрите{" "}
+          <Link href="/karta-dnya" className="text-accent-text underline">общую карту дня Таро</Link>, а для индивидуального портрета —{" "}
           <Link href="/astrologiya/natalnaya-karta" className="text-accent-text underline">натальную карту</Link> или{" "}
-          <Link href="/razbor" className="text-accent-text underline">персональный разбор</Link>.
+          <Link href="/razbor?tier=express#express-oplata" className="text-accent-text underline">экспресс-разбор на 2027 год</Link>.
         </p>
       </section>
       <Year2027Teaser sign={z.slug} name={z.name} />
@@ -223,6 +225,12 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
         lede={<>Карта дня для знака {z.name} меняется каждый день и дополняет гороскоп одним образом. Аркан знака{signArcana ? <> — «{signArcana.name}»</> : null} постоянный: в традиции Таро он описывает характер знака языком карт.</>}
         items={tarotItems}
       />
+      <section className="card p-4 md:p-5 mt-4" aria-labelledby="karta-plus-znak">
+        <h2 id="karta-plus-znak" className="text-base font-semibold">Карта дня + ваш знак зодиака сегодня</h2>
+        <p className="text-sm text-muted mt-1">
+          Гороскоп знака {z.name} задаёт общий фон, а <Link href="/karta-dnya" className="text-accent-text underline">карта дня Таро на сегодня</Link> помогает поймать ключевой акцент суток. Перед раскладом можно также уточнить, <Link href="/taro/kogda-mozhno-gadat-po-lunnomu-kalendaryu" className="text-accent-text underline">какой сегодня день для гадания</Link>.
+        </p>
+      </section>
 
       <RazborCta from="goroskop-znak" />
       <TelegramDaily campaign="goroskop" text="Настроение знаков, карта дня и Луна — в 8:00 по Москве. Коротко и без рекламы." />
@@ -238,7 +246,7 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
         </div>
       </section>
       {author && h?.source === "astro" && <AuthorCard author={author} note="гороскопы ведёт" className="mt-10" />}
-      {h?.source === "astro" && (
+      {h && (
         <JsonLd
           data={{
             "@context": "https://schema.org",

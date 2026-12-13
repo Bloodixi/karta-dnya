@@ -8,7 +8,7 @@ import RazborCta from "@/components/RazborCta";
 import TelegramDaily from "@/components/TelegramDaily";
 import TomorrowCard from "@/components/TomorrowCard";
 import { cardOfDay, formatDateRu, todayKey } from "@/lib/daily";
-import { findTarotExtra } from "@/lib/content";
+import { findTarotExtra, getZodiac } from "@/lib/content";
 import { ORG_ID, SITE, orgJsonLd } from "@/lib/site";
 import ArticleLinks from "@/components/ArticleLinks";
 import CardVideoBlock from "@/components/CardVideoBlock";
@@ -40,6 +40,7 @@ export default function CardOfDayPage() {
   const date = todayKey();
   const today = cardOfDay(date);
   const extra = today ? findTarotExtra(today.card.slug) : null;
+  const zodiac = getZodiac();
   const pageTitleText = `Карта дня на сегодня, ${formatDateRu(date)}`;
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
@@ -95,6 +96,20 @@ export default function CardOfDayPage() {
       ) : (
         <p className="mt-6 text-muted">Колода готовится, загляните чуть позже.</p>
       )}
+      <section className="card p-5 mt-8" aria-labelledby="karta-zodiac-today">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-3">
+          <h2 id="karta-zodiac-today" className="text-xl font-semibold">Карта дня + ваш знак зодиака сегодня</h2>
+          <Link href="/goroskop/mesyats" className="text-sm text-accent-text underline">Гороскоп на месяц →</Link>
+        </div>
+        <p className="text-sm text-muted mb-3">Соедините общий символ Таро со своим солнечным знаком, чтобы увидеть, в какой сфере дня подсказка прозвучит ярче всего:</p>
+        <div className="flex flex-wrap gap-2">
+          {zodiac.map((z) => (
+            <Link key={z.slug} href={`/goroskop/${z.slug}`} className="chip hover:text-ink">
+              {z.symbol}{"\uFE0E"} {z.name}
+            </Link>
+          ))}
+        </div>
+      </section>
       <DivinationDayBlock date={date} className="mt-8" />
       <ArticleLinks path="/karta-dnya" />
       <RazborCta from="karta-dnya" />

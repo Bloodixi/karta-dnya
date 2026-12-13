@@ -62,6 +62,34 @@ export default async function ClockPage({ params }: PageProps<"/numerologiya/chi
             <p className="font-semibold text-sm">Короткий ответ</p>
             <p className="text-sm text-muted mt-1">{c.short} В любви: {firstSentence(c.love)}</p>
           </div>
+          <div className="overflow-x-auto not-prose mb-6">
+            <table className="w-full text-sm border-collapse card">
+              <thead>
+                <tr className="border-b border-border text-left">
+                  <th className="p-3">Сфера</th>
+                  <th className="p-3">Значение {c.time}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="border-b border-border/60 align-top">
+                  <td className="p-3 font-medium whitespace-nowrap">Отношения</td>
+                  <td className="p-3 text-muted">{firstSentence(c.love)}</td>
+                </tr>
+                <tr className="border-b border-border/60 align-top">
+                  <td className="p-3 font-medium whitespace-nowrap">Работа и дела</td>
+                  <td className="p-3 text-muted">{firstSentence(c.money)}</td>
+                </tr>
+                <tr className="border-b border-border/60 align-top">
+                  <td className="p-3 font-medium whitespace-nowrap">Главный акцент</td>
+                  <td className="p-3 text-muted">{c.keywords.join(", ")}</td>
+                </tr>
+                <tr className="align-top">
+                  <td className="p-3 font-medium whitespace-nowrap">Предупреждение и совет</td>
+                  <td className="p-3 text-muted">{c.advice}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
           {paragraphs.map((p, i) => <p key={i}>{p}</p>)}
           <p>В поиске это время пишут по-разному — {spellings.slice(0, -1).join(", ")} или {spellings[spellings.length - 1]}, — но речь об одном и том же моменте на часах, и значение у него одно.</p>
           <h2>{c.time} в любви и отношениях</h2>
@@ -79,7 +107,7 @@ export default async function ClockPage({ params }: PageProps<"/numerologiya/chi
           </ul>
           <h2>Совет на день</h2>
           <blockquote>{c.advice}</blockquote>
-          <p>Хотите узнать свой постоянный фон, а не подсказку момента? Рассчитайте <Link href="/chislo-sudby">число судьбы</Link> или постройте <Link href="/kvadrat-pifagora">квадрат Пифагора</Link>.</p>
+          <p>Хотите узнать свой постоянный фон, а не подсказку момента? Рассчитайте <Link href="/chislo-sudby">число судьбы</Link>, постройте <Link href="/kvadrat-pifagora">квадрат Пифагора</Link> или откройте <Link href="/razbor?tier=express#express-oplata">экспресс-разбор по дате рождения</Link>.</p>
         </div>
       </div>
       <RazborCta from="chisla-na-chasah" className="mt-10" />
@@ -126,6 +154,7 @@ export default async function ClockPage({ params }: PageProps<"/numerologiya/chi
           "@type": "Article",
           headline: `${c.time} на часах: значение и что это значит`,
           description: clockDescription(c),
+          dateModified: "2026-12-13",
           inLanguage: "ru",
           mainEntityOfPage: `${SITE.url}/numerologiya/chisla-na-chasah/${time}`,
           author: orgJsonLd(),

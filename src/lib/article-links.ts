@@ -61,6 +61,8 @@ export const ARTICLE_LINKS: Record<string, string[]> = {
   "/kamni/aventurin": ["kamni/kamni-dlya-deneg", "praktiki/ritual-na-dengi"],
   "/kamni/tigrovyy-glaz": ["kamni/kamni-dlya-deneg", "praktiki/ritual-na-dengi"],
   "/kamni/nefrit": ["kamni/kamni-dlya-deneg", "kamni/kamni-po-znaku-zodiaka", "praktiki/ritual-na-dengi"],
+  "/kamni/shungit": ["praktiki/zazemlenie", "praktiki/energetika-cheloveka", "kamni/kamni-po-znaku-zodiaka"],
+  "/kamni/yantar": ["kamni/kamni-dlya-deneg", "kamni/kamni-po-znaku-zodiaka", "kamni/kak-ochistit-kamni"],
   "/kamni/*": ["kamni/kamni-po-znaku-zodiaka", "kamni/kak-ochistit-kamni"],
 
   // Практики

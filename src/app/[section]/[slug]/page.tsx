@@ -317,6 +317,7 @@ function StonePage({ slug }: { slug: string }) {
   const signs = s.zodiac.map((z) => zodiac.find((x) => x.slug === z)).filter(Boolean);
   const signNames = signs.map((z) => z!.name).join(", ");
   const related = relatedStones(slug, 6);
+  const author = horoscopeAuthor();
   const baseFaq = [
     {
       q: `Кому подходит камень ${s.name.toLowerCase()}?`,
@@ -443,8 +444,10 @@ function StonePage({ slug }: { slug: string }) {
           Знак зодиака — лишь один ориентир: в индивидуальном подборе учитывается вся дата рождения и{" "}
           <Link href="/chislo-sudby">число судьбы</Link>. Проверьте своё сочетание в{" "}
           <Link href="/kamni/po-date-rozhdeniya">подборе камня по дате рождения</Link>,{" "}
-          <Link href="/kamni/po-znaku-zodiaka">таблице по знакам</Link> или откройте{" "}
-          <Link href="/razbor">персональный разбор по дате рождения</Link>.
+          <Link href="/kamni/po-znaku-zodiaka">таблице по знакам</Link>, посмотрите{" "}
+          <Link href="/kamni">каталог всех камней</Link>,{" "}
+          <Link href="/numerologiya/2027">ориентиры на 2027 год</Link> или откройте{" "}
+          <Link href="/razbor?tier=express#express-oplata">экспресс-разбор по дате рождения</Link>.
         </p>
       </div>
       <ArticleLinks path={`/kamni/${slug}`} />
@@ -487,9 +490,10 @@ function StonePage({ slug }: { slug: string }) {
           headline,
           description: metaDescription(s.description),
           ...(img ? { image: `${SITE.url}${img.file}` } : {}),
+          dateModified: "2026-12-13",
           inLanguage: "ru",
           mainEntityOfPage: `${SITE.url}/kamni/${slug}`,
-          author: orgJsonLd(),
+          author: author ? authorJsonLd(author) : orgJsonLd(),
           publisher: orgJsonLd(),
         }}
       />
