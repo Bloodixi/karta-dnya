@@ -142,6 +142,7 @@ export type NameNumberText = { number: number; title: string; text: string; soul
 export type PersonalYearText = { number: number; title: string; theme: string; text: string[]; focus: string[]; advice: string };
 export type LuckyNumberText = { number: number; title: string; text: string; hint: string };
 export type BirthdayNumberText = { number: number; title: string; text: string };
+export type FinCodeDigit = { number: number; archetype: string; income: string; strength: string; watch: string; resultRole: string; advice: string };
 /** Расширенный разбор символа (у главных символов сонника): общий смысл, детали сна, для женщины/мужчины, повторяющийся сон, FAQ. */
 export type DreamLong = { intro: string[]; details: { title: string; text: string }[]; forWhom?: { who: string; text: string }[]; repeat: string; faq: Faq[] };
 export type Dream = { slug: string; word: string; short: string; meaning: string; variants: { when: string; means: string }[]; mood: string; long?: DreamLong };
@@ -208,6 +209,7 @@ export const getNameNumbers = () => readJson<NameNumberText[]>("numerology-name.
 export const getPersonalYears = () => readJson<PersonalYearText[]>("numerology-year.json", []);
 export const getLuckyNumbers = () => readJson<LuckyNumberText[]>("numerology-lucky.json", []);
 export const getBirthdayNumbers = () => readJson<BirthdayNumberText[]>("numerology-birthday.json", []);
+export const getFinCodeDigits = () => readJson<FinCodeDigit[]>("numerology-fin-code.json", []);
 export const getRunes = () => readJson<Rune[]>("runes.json", []);
 export const getDreams = () => readJson<Dream[]>("dreams.json", []).sort((a, b) => a.word.localeCompare(b.word, "ru"));
 export const getStones = () => readJson<Stone[]>("stones.json", []);

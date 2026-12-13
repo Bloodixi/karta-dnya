@@ -221,3 +221,38 @@ export const NUMBER_WORDS: Record<number, string> = {
   22: "двадцать два",
   33: "тридцать три",
 };
+
+/* ---------- Финансовый код ---------- */
+
+export type FinancialCodeResult = {
+  code: string;
+  digits: [number, number, number, number];
+  repeated: number[];
+  uniqueDigits: number[];
+  steps: string[];
+};
+
+/** Четырёхзначный финансовый код по дате рождения: день → месяц → год → итог (все сведены к 1–9). */
+export function financialCode(day: number, month: number, year: number): FinancialCodeResult {
+  const d1 = reduceSimple(day);
+  const d2 = reduceSimple(month);
+  const yearSum = digitsSum(year);
+  const d3 = reduceSimple(yearSum);
+  const sum3 = d1 + d2 + d3;
+  const d4 = reduceSimple(sum3);
+  const digits: [number, number, number, number] = [d1, d2, d3, d4];
+  const counts = new Map<number, number>();
+  const uniqueDigits: number[] = [];
+  for (const n of digits) {
+    counts.set(n, (counts.get(n) ?? 0) + 1);
+    if (!uniqueDigits.includes(n)) uniqueDigits.push(n);
+  }
+  const repeated = uniqueDigits.filter((n) => (counts.get(n) ?? 0) >= 2);
+  const steps = [
+    `День ${String(day).padStart(2, "0")} → ${d1}`,
+    `Месяц ${String(month).padStart(2, "0")} → ${d2}`,
+    `Год ${year} → ${yearSum} → ${d3}`,
+    `Итог ${d1} + ${d2} + ${d3} = ${sum3} → ${d4}`,
+  ];
+  return { code: digits.join(""), digits, repeated, uniqueDigits, steps };
+}

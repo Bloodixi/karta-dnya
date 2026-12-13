@@ -115,7 +115,7 @@ export function sitemapSection(section: SitemapSection): SitemapEntry[] {
       add("/numerologiya/chisla-na-chasah", clock, "monthly", 0.8);
       for (const c of getClockNumbers()) add(`/numerologiya/chisla-na-chasah/${c.slug}`, clock, "monthly", 0.6);
       const tools: [string, string][] = [["po-date-rozhdeniya", "numerology-birthday.json"], ["sovmestimost", "numerology-compat.json"], ["chislo-imeni", "numerology-name.json"],
-        ["lichnyy-god", "numerology-year.json"], ["schastlivoe-chislo", "numerology-lucky.json"], ["master-chisla", "numerology.json"],
+        ["lichnyy-god", "numerology-year.json"], ["finansovyy-kod", "numerology-fin-code.json"], ["schastlivoe-chislo", "numerology-lucky.json"], ["master-chisla", "numerology.json"],
         ["sovmestimost-imen", "numerology-name-compat.json"], ["2027", "numerology-2027.json"]];
       for (const [p, f] of tools) add(`/numerologiya/${p}`, changed(app(`numerologiya/${p}`), data(f)), "monthly", 0.8);
       break;

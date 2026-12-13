@@ -13,6 +13,7 @@ import { getArticles, type ArticleMeta } from "@/lib/content";
 export const ARTICLE_LINKS: Record<string, string[]> = {
   // Нумерология
   "/numerologiya/po-date-rozhdeniya": ["numerologiya/chislo-sudby-po-date-rozhdeniya", "numerologiya/chislo-sudby-1-9-znachenie", "numerologiya/chislo-imeni-numerologiya"],
+  "/numerologiya/finansovyy-kod": ["numerologiya/kod-denezhnogo-izobiliya-po-date", "numerologiya/numerologiya-professii-i-karyery", "numerologiya/chislo-sudby-po-date-rozhdeniya"],
   "/numerologiya/chislo-imeni": ["numerologiya/chislo-imeni-numerologiya"],
   "/numerologiya/master-chisla": ["numerologiya/master-chisla-11-22-33", "numerologiya/chislo-sudby-po-date-rozhdeniya"],
   "/chislo-sudby": ["numerologiya/chislo-sudby-po-date-rozhdeniya", "numerologiya/chislo-sudby-1-9-znachenie", "numerologiya/master-chisla-11-22-33"],

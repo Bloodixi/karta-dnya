@@ -128,6 +128,7 @@ export const NUMEROLOGY_TOOLS: { href: string; title: string; text: string }[] =
   { href: "/numerologiya/sovmestimost-imen", title: "Совместимость имён", text: "Два имени, их числа и разбор пары" },
   { href: "/numerologiya/chislo-imeni", title: "Число имени", text: "Число выражения, души и личности по буквам" },
   { href: "/numerologiya/lichnyy-god", title: "Личный год", text: "Какой год цикла идёт у вас сейчас" },
+  { href: "/numerologiya/finansovyy-kod", title: "Финансовый код", text: "Четырёхзначный денежный код по дате рождения и расшифровка цифр" },
   { href: "/numerologiya/schastlivoe-chislo", title: "Счастливое число", text: "Ваше число удачи, дни и ряд чисел" },
   { href: "/numerologiya/master-chisla", title: "Мастер-числа 11, 22, 33", text: "Что они значат и есть ли они у вас" },
   { href: "/kvadrat-pifagora", title: "Квадрат Пифагора", text: "Психоматрица по дате рождения" },
