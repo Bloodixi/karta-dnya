@@ -275,3 +275,10 @@ a:hover .tcard-thumb, a:focus-visible .tcard-thumb, button:hover .tcard-thumb { 
   .card { box-shadow: none !important; }
   a { color: inherit !important; text-decoration: none !important; }
 }
+
+/* ---------- Telegram Mini App (WebAppInfo) ---------- */
+html[data-tg-webapp="1"] body { padding-bottom: 0 !important; }
+html[data-tg-webapp="1"] body > header,
+html[data-tg-webapp="1"] body > footer,
+html[data-tg-webapp="1"] body > nav,
+html[data-tg-webapp="1"] [data-tma-hide] { display: none !important; }

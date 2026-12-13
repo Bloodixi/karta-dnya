@@ -146,27 +146,49 @@ function parse(form: FormData): { ok: Parsed } | { back: string } {
 
 /** Формы оплаты разбора, совместимости, детского разбора и сертификата: создаёт платёж ЮKassa и отправляет на страницу оплаты. */
 export async function POST(req: Request) {
+  const wantsJsonHeader = req.headers.get("accept")?.includes("application/json") ?? false;
   let form: FormData;
   try {
     form = await readForm(req);
   } catch (e) {
-    if (e instanceof BodyTooLarge) return tooLarge();
-    return new Response("Bad request", { status: 400 });
+    if (e instanceof BodyTooLarge) {
+      return wantsJsonHeader
+        ? NextResponse.json({ ok: false, back: "/razbor", error: "too_large" }, { status: 413 })
+        : tooLarge();
+    }
+    return wantsJsonHeader
+      ? NextResponse.json({ ok: false, back: "/razbor", error: "bad_request" }, { status: 400 })
+      : new Response("Bad request", { status: 400 });
   }
+  const wantsJson = wantsJsonHeader || form.get("mode") === "json";
   const r = parse(form);
   // сертификат оформляется в своём блоке на /razbor, экспресс-фокус — в своём
-  const redirect = (path: string) => {
+  const backUrl = (path: string) => {
     const hash = path.startsWith("/razbor?c=1") ? "#sertifikat" : path.includes("tier=express") ? "#express-oplata" : "#oplata";
-    return NextResponse.redirect(new URL(`${path}${hash}`, SITE.url), 303);
+    return `${path}${hash}`;
   };
-  if ("back" in r) return redirect(r.back);
+  const errResponse = (path: string, error = "validation") => {
+    const back = backUrl(path);
+    return wantsJson
+      ? NextResponse.json({ ok: false, back, error }, { status: 400 })
+      : NextResponse.redirect(new URL(back, SITE.url), 303);
+  };
+  if ("back" in r) return errResponse(r.back, "validation");
   const { product, a, name, b, name2, gift, email, yearly, retry } = r.ok;
   const info = PRODUCTS[product];
   // тестовая покупка владельца (cookie из /api/razbor/test) — платёж в тестовом магазине
   const test = testCookieOk((await cookies()).get(TEST_COOKIE)?.value);
-  if (!yookassaReady(test ? "test" : "live")) return redirect(`${retry}&err=pay`);
+  if (!yookassaReady(test ? "test" : "live")) return errResponse(`${retry}&err=pay`, "pay");
   // считаем только попытки, которые дошли бы до ЮKassa: опечатка в форме лимит не тратит
-  if (!byIp.take(clientIp(req))) return tooMany(retry.split("?")[0]);
+  if (!byIp.take(clientIp(req))) {
+    const baseBack = retry.split("?")[0];
+    return wantsJson
+      ? NextResponse.json(
+          { ok: false, back: baseBack, error: "rate_limit" },
+          { status: 429, headers: { "Retry-After": "600", "Cache-Control": "no-store" } },
+        )
+      : tooMany(baseBack);
+  }
 
   const order = randomBytes(9).toString("base64url");
   // отложенный подарок: прогноз — с месяца, когда получатель откроет письмо (его же yr/mo — в токене и metadata)
@@ -212,11 +234,18 @@ export async function POST(req: Request) {
     rememberOrder(order, p.id);
     // по очереди с вебхуком; файла нет (первая запись не удалась) — пишем черновик целиком
     await patchOrder(order, { payment_id: p.id }).then(async (o) => { if (!o) await saveOrder({ ...draft, payment_id: p.id }); }).catch((e) => console.error("razbor checkout: payment_id не записан", order, e));
-    const res = NextResponse.redirect(url, 303);
+    const res = wantsJson
+      ? NextResponse.json({
+          ok: true,
+          url,
+          order,
+          spasibo: `/razbor/spasibo?o=${order}`,
+        })
+      : NextResponse.redirect(url, 303);
     res.cookies.set(PAY_COOKIE, p.id, { httpOnly: true, secure: true, sameSite: "lax", path: "/", maxAge: 3 * 86400 });
     return res;
   } catch (e) {
     console.error("razbor checkout:", product, e);
-    return redirect(`${retry}&err=pay`);
+    return errResponse(`${retry}&err=pay`, "pay");
   }
 }
