@@ -107,6 +107,16 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
               покажет, какие сферы затронет день именно у вас.
             </p>
           )}
+          {sign === "nedelya" && (
+            <p className="text-sm text-muted mt-2">
+              Чтобы увидеть картину шире семи дней, сверьте{" "}
+              <Link href="/goroskop/mesyats" className="text-accent hover:underline">гороскоп на месяц</Link>{" "}
+              и{" "}
+              <Link href="/goroskop/2027" className="text-accent hover:underline">прогноз на 2027 год</Link>,
+              а для персональных акцентов по дате рождения откройте{" "}
+              <Link href="/razbor?tier=express#express-oplata" className="text-accent hover:underline">экспресс-разбор</Link>.
+            </p>
+          )}
           {sign === "mesyats" && (
             <div className="mt-3 space-y-3">
               <p className="text-sm text-muted">
@@ -186,7 +196,8 @@ export default async function SignPage({ params }: PageProps<"/goroskop/[sign]">
           {z.name} — знак стихии «{z.element}» под управлением {z.planet} ({z.dates}). Сверьте{" "}
           <Link href={`/goroskop/${z.slug}/zavtra`} className="text-accent-text underline">прогноз на завтра</Link>,{" "}
           <Link href="/goroskop/mesyats" className="text-accent-text underline">гороскоп на месяц</Link>,{" "}
-          <Link href={`/goroskop/${z.slug}/2027`} className="text-accent-text underline">подробный гороскоп на 2027 год</Link> и{" "}
+          <Link href={`/goroskop/${z.slug}/2027`} className="text-accent-text underline">прогноз для знака на 2027 год</Link>,{" "}
+          <Link href="/goroskop/2027" className="text-accent-text underline">общий гороскоп на 2027 год</Link> и{" "}
           <Link href="/astrologiya/tranzity" className="text-accent-text underline">транзиты планет сегодня</Link>, посмотрите{" "}
           <Link href="/karta-dnya" className="text-accent-text underline">общую карту дня Таро</Link>, а для индивидуального портрета —{" "}
           <Link href="/astrologiya/natalnaya-karta" className="text-accent-text underline">натальную карту</Link> или{" "}

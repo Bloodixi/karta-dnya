@@ -60,7 +60,7 @@ export default async function SpreadPage({ params }: PageProps<"/taro/rasklady/[
             <ol>
               {s.howTo.map((step) => <li key={step}>{step}</li>)}
             </ol>
-            <p>Перевёрнутые карты читаются как ослабленное или внутреннее проявление значения. Полные толкования каждой карты — в <Link href="/taro/karty">каталоге карт Таро</Link>, а для ежедневной практики есть <Link href="/karta-dnya">карта дня</Link>.</p>
+            <p>Перевёрнутые карты читаются как ослабленное или внутреннее проявление значения. Полные толкования каждой карты — в <Link href="/taro/karty">каталоге карт Таро</Link>, другие схемы — в разделе <Link href="/taro/rasklady">всех раскладов Таро</Link>, а если нужен персональный разбор ситуации по дате рождения — закажите <Link href="/razbor?tier=express#express-oplata">экспресс-разбор</Link>.</p>
           </section>
         </div>
         <aside className="card p-5 lg:sticky lg:top-24">
