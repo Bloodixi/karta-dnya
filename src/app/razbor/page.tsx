@@ -14,6 +14,7 @@ import { cleanName, parseDate, personalMonth, personalYear } from "@/lib/numerol
 import { ageAt, buildTeaser, nowMsk, RAZBOR, RAZBOR_TOC } from "@/lib/razbor";
 import { compatReady } from "@/lib/razborCompat";
 import { EXPRESS, expressPreviewSnippet } from "@/lib/razborExpress";
+import { buildRazborAggregateOffer, buildRazborOfferRows } from "@/lib/razborOffer";
 import { SAMPLE_RAZBOR } from "@/lib/razborSamples";
 import { packAddon, PRODUCTS } from "@/lib/razborProducts";
 import { GIFT_DAYS_MAX, todayMsk } from "@/lib/razborGift";
@@ -113,6 +114,9 @@ function HiddenMonths({ count, labels, numbers }: { count: number; labels: strin
         <p className="card px-5 py-3 text-center">
           <span className="display text-xl">Ещё {months(count)} прогноза</span>
           <span className="block text-sm text-muted mt-1">открываются в полном разборе</span>
+          <a href="#express-oplata" className="mt-2 inline-block text-sm text-accent-text underline">
+            Быстрый старт за {EXPRESS.price} ₽
+          </a>
         </p>
       </div>
     </div>
@@ -289,9 +293,14 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
                     </li>
                   ))}
                 </ul>
-                <a href="#oplata" className="btn mt-4">
-                  Открыть все {RAZBOR_TOC.length} разделов — {RAZBOR.price} ₽
-                </a>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <a href="#express-oplata" className="btn">
+                    Открыть Экспресс-фокус 2027 — {EXPRESS.price} ₽
+                  </a>
+                  <a href="#oplata" className="btn btn-ghost">
+                    Все {RAZBOR_TOC.length} разделов — {RAZBOR.price} ₽
+                  </a>
+                </div>
               </div>
               <RazborStickyCta price={RAZBOR.price} counter={counter} />
             </section>
@@ -545,6 +554,44 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
         />
       </div>
 
+      <section id="tarify" className="mt-12 max-w-3xl scroll-mt-24">
+        <h2 className="display text-2xl mb-4">Сравнение форматов разбора</h2>
+        <div className="overflow-x-auto card p-4">
+          <table className="w-full text-left text-sm border-collapse">
+            <thead>
+              <tr className="border-b border-line text-muted">
+                <th className="py-2 pr-4 font-medium">Формат</th>
+                <th className="py-2 pr-4 font-medium">Что внутри</th>
+                <th className="py-2 pr-4 font-medium">Выдача</th>
+                <th className="py-2 pr-4 font-medium whitespace-nowrap">Цена</th>
+                <th className="py-2 font-medium">Перейти</th>
+              </tr>
+            </thead>
+            <tbody>
+              {buildRazborOfferRows().map((row) => (
+                <tr key={row.product} className="border-b border-line/60 last:border-b-0">
+                  <td className="py-3 pr-4 font-medium">{row.format}</td>
+                  <td className="py-3 pr-4 text-muted">{row.inside}</td>
+                  <td className="py-3 pr-4 text-muted">{row.delivery}</td>
+                  <td className="py-3 pr-4 whitespace-nowrap font-medium">{row.price} ₽</td>
+                  <td className="py-3 whitespace-nowrap">
+                    {row.href.startsWith("#") ? (
+                      <a href={row.href} className="text-accent-text underline">
+                        {row.linkLabel}
+                      </a>
+                    ) : (
+                      <Link href={row.href} className="text-accent-text underline">
+                        {row.linkLabel}
+                      </Link>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -553,13 +600,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
           description: DESCRIPTION,
           url: SITE.url + PATH,
           brand: { "@type": "Brand", name: SITE.name },
-          offers: {
-            "@type": "Offer",
-            price: String(RAZBOR.price),
-            priceCurrency: "RUB",
-            availability: "https://schema.org/InStock",
-            url: SITE.url + PATH,
-          },
+          offers: buildRazborAggregateOffer(SITE.url),
         }}
       />
     </div>
