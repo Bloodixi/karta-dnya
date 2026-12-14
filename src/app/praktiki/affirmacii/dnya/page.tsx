@@ -3,8 +3,11 @@ import Link from "next/link";
 import AffirmationOfDay from "@/components/AffirmationOfDay";
 import Breadcrumbs from "@/components/Breadcrumbs";
 import Faq from "@/components/Faq";
+import JsonLd from "@/components/JsonLd";
+import RazborCta from "@/components/RazborCta";
 import { AFFIRM_PATH, getAffirmationTopics } from "@/lib/affirmations";
 import { formatDateRu, todayKey } from "@/lib/daily";
+import { SITE } from "@/lib/site";
 import ArticleLinks from "@/components/ArticleLinks";
 
 export const revalidate = 1800;
@@ -56,7 +59,20 @@ export default function AffirmationDayPage() {
       </section>
 
       <ArticleLinks path="/praktiki/affirmacii/dnya" />
+      <RazborCta tier="express" from="affirmaciya-dnya" />
       <Faq items={FAQ} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "WebApplication",
+          name: "Аффирмация дня",
+          url: `${SITE.url}${PATH}`,
+          applicationCategory: "LifestyleApplication",
+          operatingSystem: "Any",
+          inLanguage: "ru",
+          offers: { "@type": "Offer", price: "0", priceCurrency: "RUB" },
+        }}
+      />
     </div>
   );
 }

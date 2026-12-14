@@ -68,14 +68,17 @@ export default function Year2027Page() {
           </ul>
         </div>
         <div className="card p-5">
-          <h2 className="text-xl">Цвета года</h2>
+          <h2 className="text-xl">Цвета и камни года</h2>
           <ul className="mt-3 grid gap-1.5 text-sm list-disc pl-5">
             <li>Красный — главный цвет Огня и китайского праздника.</li>
             <li>Бордовый, терракотовый, коралловый, медный — тёплые оттенки стихии.</li>
             <li>Зелёный и травяной — любимые цвета Козы.</li>
             <li>Молочный, бежевый, песочный — для тех, кому ближе спокойная гамма.</li>
           </ul>
-          <p className="text-sm text-muted mt-3">Счастливые цвета Козы по традиции: {goat?.colors.join(", ")}.</p>
+          <p className="text-sm text-muted mt-3">
+            <strong>Камни Огня и Земли:</strong> сердолик, красная яшма, гранат, тигровый глаз. Свой камень можно подобрать в <Link href="/kamni/po-date-rozhdeniya" className="text-accent-text underline">подборе по дате рождения</Link>.
+          </p>
+          <p className="text-sm text-muted mt-2">Счастливые цвета Козы по традиции: {goat?.colors.join(", ")}.</p>
         </div>
         <div className="card p-5">
           <h2 className="text-xl">Что подарить</h2>
@@ -110,7 +113,7 @@ export default function Year2027Page() {
         <p className="text-sm text-muted mt-3">Не знаете своё животное? Узнайте его по дате рождения в <Link href="/kitayskiy-goroskop" className="text-accent-text underline">калькуляторе китайского гороскопа</Link>. Другие прогнозы на 2027 год: <Link href="/goroskop/2027" className="text-accent-text underline">гороскоп для всех знаков</Link>, <Link href="/numerologiya/2027" className="text-accent-text underline">нумерология (число 11)</Link> и <Link href="/astrologiya/zatmeniya-2027" className="text-accent-text underline">календарь затмений 2027</Link>.</p>
       </section>
 
-      <RazborCta from="prognoz-2027" />
+      <RazborCta from="prognoz-2027" tier="express" />
 
       <Faq items={FAQ} />
 

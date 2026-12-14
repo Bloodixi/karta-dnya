@@ -66,6 +66,7 @@ export function sitemapSection(section: SitemapSection): SitemapEntry[] {
     }
     case "lunnyy-kalendar": {
       daily("/lunnyy-kalendar", 0.9);
+      add("/lunnyy-kalendar/strizhki", changed(app("lunnyy-kalendar/strizhki"), "src/lib/moon.ts"), "weekly", 0.8);
       const page = changed(app("lunnyy-kalendar/[date]"), "src/lib/moon.ts");
       // только окно индексации (сегодня ± 7, как robots на странице); lastmod — правка шаблона (или сам день, если он позже)
       for (const k of moonIndexKeys(today)) add(`/lunnyy-kalendar/${k}`, k > page && k <= today ? k : page, "monthly", 0.6);

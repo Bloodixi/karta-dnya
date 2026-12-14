@@ -76,6 +76,7 @@ const nextConfig: NextConfig = {
     },
     { source: "/astrologiya/voshodyaschiy-znak-asc", destination: "/astrologiya/voshodyaschiy-znak", permanent: true },
     { source: "/taro/karta-dnya", destination: "/karta-dnya", statusCode: 301 },
+    { source: "/praktiki/affirmaciya-dnya", destination: "/praktiki/affirmacii/dnya", statusCode: 301 },
     // Гороскоп на сегодня живёт по адресу знака без периода: /goroskop/oven/segodnya → /goroskop/oven.
     { source: "/goroskop/:sign(oven|telets|bliznetsy|rak|lev|deva|vesy|skorpion|strelets|kozerog|vodoley|ryby)/segodnya", destination: "/goroskop/:sign", statusCode: 301 },
     { source: "/goroskop/segodnya", destination: "/goroskop", statusCode: 301 },
