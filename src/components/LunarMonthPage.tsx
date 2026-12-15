@@ -46,6 +46,7 @@ export function lunarMonthMetadata(key: string): Metadata {
     title: `Лунный календарь на ${L.nom} ${L.year} — фазы и лунные дни`,
     description,
     alternates: { canonical: `/lunnyy-kalendar/${key}` },
+    robots: isLinkedMonth(key, todayKey()) ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 

@@ -19,6 +19,15 @@ export type ClockNumber = {
 export const getClockNumbers = () => readJsonData<ClockNumber[]>("clock-numbers.json", []);
 export const findClock = (slug: string): ClockNumber | null => getClockNumbers().find((c) => c.slug === slug) || null;
 
+export const INDEXED_CLOCK_SLUGS = new Set([
+  "00-00", "01-01", "07-07", "10-10", "11-11", "12-12", "12-21", "13-13",
+  "14-14", "15-15", "17-17", "20-20", "21-21", "22-22", "12-34", "23-45",
+]);
+
+export function isClockIndexed(slug: string): boolean {
+  return INDEXED_CLOCK_SLUGS.has(slug);
+}
+
 /** Значения цифр в «ангельской нумерологии»: из них складывается смысл любой комбинации на часах. */
 export const DIGITS: Record<number, { title: string; text: string }> = {
   0: { title: "Потенциал", text: "Чистый лист и завершённый цикл одновременно: всё ещё впереди, и выбор за вами." },

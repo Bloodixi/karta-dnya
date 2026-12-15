@@ -1,6 +1,6 @@
 import { getArticles, getDreams, getNumerology, getRunes, getSpreads, getStones, getTarot, getZodiac, readJsonData } from "@/lib/content";
 import { allPairs, canonicalPairSlug } from "@/lib/compat";
-import { getClockNumbers } from "@/lib/clock";
+import { getClockNumbers, isClockIndexed } from "@/lib/clock";
 import { PERIOD_KEYS, todayKey } from "@/lib/daily";
 import { FORECAST_YEAR } from "@/lib/horoscopeYear";
 import { moonIndexKeys } from "@/lib/moon";
@@ -114,7 +114,7 @@ export function sitemapSection(section: SitemapSection): SitemapEntry[] {
       add("/razbor-rebenka/primer", changed(app("razbor-rebenka/primer"), "src/lib/razborChild.ts", "src/components/RazborView.tsx"), "monthly", 0.6);
       const clock = changed(app("numerologiya/chisla-na-chasah"), data("clock-numbers.json"));
       add("/numerologiya/chisla-na-chasah", clock, "monthly", 0.8);
-      for (const c of getClockNumbers()) add(`/numerologiya/chisla-na-chasah/${c.slug}`, clock, "monthly", 0.6);
+      for (const c of getClockNumbers()) if (isClockIndexed(c.slug)) add(`/numerologiya/chisla-na-chasah/${c.slug}`, clock, "monthly", 0.6);
       const tools: [string, string][] = [["po-date-rozhdeniya", "numerology-birthday.json"], ["sovmestimost", "numerology-compat.json"], ["chislo-imeni", "numerology-name.json"],
         ["lichnyy-god", "numerology-year.json"], ["finansovyy-kod", "numerology-fin-code.json"], ["schastlivoe-chislo", "numerology-lucky.json"], ["master-chisla", "numerology.json"],
         ["sovmestimost-imen", "numerology-name-compat.json"], ["2027", "numerology-2027.json"]];

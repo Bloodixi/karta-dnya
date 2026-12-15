@@ -6,7 +6,7 @@ import Faq from "@/components/Faq";
 import JsonLd from "@/components/JsonLd";
 import RazborCta from "@/components/RazborCta";
 import TarotHint from "@/components/TarotHint";
-import { CLOCK_KINDS, DIGITS, clockDescription, clockFaq, clockSpellings, clockSteps, clockTitle, compactTime, digitsOf, findClock, getClockNumbers, firstSentence, reduceDigit, relatedClocks } from "@/lib/clock";
+import { CLOCK_KINDS, DIGITS, clockDescription, clockFaq, clockSpellings, clockSteps, clockTitle, compactTime, digitsOf, findClock, getClockNumbers, firstSentence, isClockIndexed, reduceDigit, relatedClocks } from "@/lib/clock";
 import { SITE, orgJsonLd } from "@/lib/site";
 import { cardsOfNumber } from "@/lib/tarot-links";
 
@@ -24,6 +24,7 @@ export async function generateMetadata({ params }: PageProps<"/numerologiya/chis
     title: clockTitle(c),
     description: clockDescription(c),
     alternates: { canonical: `/numerologiya/chisla-na-chasah/${time}` },
+    robots: isClockIndexed(c.slug) ? { index: true, follow: true } : { index: false, follow: true },
   };
 }
 

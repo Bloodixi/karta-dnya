@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { clockDescription, clockTitle, getClockNumbers } from "./clock";
+import { INDEXED_CLOCK_SLUGS, clockDescription, clockTitle, getClockNumbers, isClockIndexed } from "./clock";
 
 test("clockTitle includes c.title.toLowerCase() and stays <= 60 chars", () => {
   const clocks = getClockNumbers();
@@ -27,5 +27,19 @@ test("clockDescription starts with c.short and stays <= 155 chars", () => {
     } else {
       assert.ok(short.startsWith(desc), `long c.short was not cleanly truncated for ${c.time}: ${desc}`);
     }
+  }
+});
+
+test("isClockIndexed allows only 16 high-frequency clock slugs", () => {
+  for (const slug of ["11-11", "23-45", "12-21"]) {
+    assert.equal(isClockIndexed(slug), true, `expected ${slug} to be indexed`);
+  }
+  for (const slug of ["00-05", "06-06", "14-44"]) {
+    assert.equal(isClockIndexed(slug), false, `expected ${slug} not to be indexed`);
+  }
+  assert.equal(INDEXED_CLOCK_SLUGS.size, 16);
+  const allSlugs = new Set(getClockNumbers().map((c) => c.slug));
+  for (const slug of INDEXED_CLOCK_SLUGS) {
+    assert.ok(allSlugs.has(slug), `indexed slug ${slug} missing from getClockNumbers()`);
   }
 });
