@@ -17,6 +17,7 @@ import { PayButtons, PayTrustList, RazborCheckoutForm, RazborGoal, RazborStickyC
 import { cleanName, parseDate } from "@/lib/numerology";
 import { ageAt, nowMsk } from "@/lib/razbor";
 import { buildChildTeaser, CHILD, CHILD_MAX_AGE, CHILD_TOC, childReady } from "@/lib/razborChild";
+import { CHILD_COMPARE_ROWS, RAZBOR_TRUST_ITEMS } from "@/lib/razborSecondary";
 import { PRODUCTS } from "@/lib/razborProducts";
 import { plural } from "@/lib/ruCount";
 import { authorJsonLd, horoscopeAuthor } from "@/lib/authors";
@@ -134,6 +135,30 @@ export default async function ChildRazborPage({ searchParams }: PageProps<"/razb
             </section>
           )}
 
+          <section className="mt-8 max-w-3xl">
+            <h2 className="h2">Что откроется бесплатно, а что — в полном детском разборе</h2>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-sunk">
+                    <th className="px-4 py-3 font-medium">Раздел</th>
+                    <th className="px-4 py-3 font-medium">Бесплатная часть</th>
+                    <th className="px-4 py-3 font-medium">Полный разбор ({price} ₽)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {CHILD_COMPARE_ROWS.map((row) => (
+                    <tr key={row.aspect} className="border-b border-border last:border-b-0">
+                      <td className="px-4 py-3 font-medium">{row.aspect}</td>
+                      <td className="px-4 py-3 text-muted">{row.free}</td>
+                      <td className="px-4 py-3">{row.full}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section id="oplata" className="mt-6 max-w-3xl scroll-mt-24">
             <div className="card p-6 frame-gold">
               {teaser && date ? (
@@ -154,6 +179,21 @@ export default async function ChildRazborPage({ searchParams }: PageProps<"/razb
                     <li>
                       <Link href={PRIMER} className="text-accent-text underline">Посмотреть пример детского разбора</Link>
                     </li>
+                  </ul>
+                  <ul className="mt-4 grid gap-1 rounded-lg border border-border bg-sunk px-4 py-3 text-xs text-muted">
+                    {RAZBOR_TRUST_ITEMS.map((item) => (
+                      <li key={item.text}>
+                        ✓ {item.text}
+                        {item.href && item.linkLabel ? (
+                          <>
+                            {" · "}
+                            <Link href={item.href} className="text-accent-text underline">
+                              {item.linkLabel}
+                            </Link>
+                          </>
+                        ) : null}
+                      </li>
+                    ))}
                   </ul>
                 </div>
                 <RazborPreview kind="child" href={PRIMER} className="max-md:order-first" />

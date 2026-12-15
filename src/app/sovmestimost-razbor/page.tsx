@@ -12,14 +12,16 @@ import RazborView from "@/components/RazborView";
 import RazborWhoWrote, { RazborPriceAside } from "@/components/RazborWhoWrote";
 import ScrollToResult from "@/components/ScrollToResult";
 import { RazborCheckoutForm, RazborGoal, RazborStickyCta } from "@/components/RazborClient";
+import { authorJsonLd, horoscopeAuthor } from "@/lib/authors";
 import { cleanName, parseDate } from "@/lib/numerology";
 import { nowMsk } from "@/lib/razbor";
 import { buildCompatTeaser, COMPAT, COMPAT_TOC, compatReady } from "@/lib/razborCompat";
+import { COMPAT_COMPARE_ROWS, RAZBOR_TRUST_ITEMS } from "@/lib/razborSecondary";
 import { PRODUCTS } from "@/lib/razborProducts";
 import { GIFT_FORM_ERRORS } from "@/lib/giftErrors";
 import { GIFT_DAYS_MAX, todayMsk } from "@/lib/razborGift";
 import { plural } from "@/lib/ruCount";
-import { pageTitle, SELLER, SITE } from "@/lib/site";
+import { orgJsonLd, pageTitle, SELLER, SITE } from "@/lib/site";
 
 const PATH = "/sovmestimost-razbor";
 const PRIMER = `${PATH}/primer`;
@@ -125,6 +127,30 @@ export default async function CompatRazborPage({ searchParams }: PageProps<"/sov
             </section>
           )}
 
+          <section className="mt-8 max-w-3xl">
+            <h2 className="h2">Что вы получите бесплатно, а что — в полной совместимости</h2>
+            <div className="mt-4 overflow-x-auto rounded-xl border border-border">
+              <table className="w-full border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-border bg-sunk">
+                    <th className="px-4 py-3 font-medium">Раздел</th>
+                    <th className="px-4 py-3 font-medium">Бесплатная часть</th>
+                    <th className="px-4 py-3 font-medium">Полный разбор ({price} ₽)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {COMPAT_COMPARE_ROWS.map((row) => (
+                    <tr key={row.aspect} className="border-b border-border last:border-b-0">
+                      <td className="px-4 py-3 font-medium">{row.aspect}</td>
+                      <td className="px-4 py-3 text-muted">{row.free}</td>
+                      <td className="px-4 py-3">{row.full}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
           <section id="oplata" className="mt-6 max-w-3xl scroll-mt-24">
             <div className="card p-6 frame-gold">
               {teaser && a && b ? (
@@ -149,6 +175,30 @@ export default async function CompatRazborPage({ searchParams }: PageProps<"/sov
                       <li>Нужен и личный разбор? Его можно добавить при оплате — вместе {PRODUCTS.pack.price} ₽.</li>
                     ) : null}
                   </ul>
+                  <ul className="mt-4 grid gap-1 rounded-lg border border-border bg-sunk px-4 py-3 text-xs text-muted">
+                    {RAZBOR_TRUST_ITEMS.map((item) => (
+                      <li key={item.text}>
+                        ✓ {item.text}
+                        {item.href && item.linkLabel ? (
+                          <>
+                            {" · "}
+                            <Link href={item.href} className="text-accent-text underline">
+                              {item.linkLabel}
+                            </Link>
+                          </>
+                        ) : null}
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-3 text-xs text-muted">
+                    Хотите сначала попробовать личный разбор за 149 ₽?{" "}
+                    <Link
+                      href="/razbor?tier=express&from=sovmestimost-razbor#express-oplata"
+                      className="text-accent-text underline"
+                    >
+                      Экспресс-фокус 2027 (149 ₽)
+                    </Link>
+                  </p>
                 </div>
                 <RazborPreview kind="compat" href={PRIMER} className="max-md:order-first" />
               </div>
@@ -253,6 +303,18 @@ export default async function CompatRazborPage({ searchParams }: PageProps<"/sov
           url: SITE.url + PATH,
           brand: { "@type": "Brand", name: SITE.name },
           offers: { "@type": "Offer", price: String(price), priceCurrency: "RUB", availability: ready ? "https://schema.org/InStock" : "https://schema.org/PreOrder", url: SITE.url + PATH },
+        }}
+      />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: COMPAT.title,
+          description: DESCRIPTION,
+          inLanguage: "ru",
+          mainEntityOfPage: SITE.url + PATH,
+          author: horoscopeAuthor() ? authorJsonLd(horoscopeAuthor()!) : orgJsonLd(),
+          publisher: orgJsonLd(),
         }}
       />
     </div>
