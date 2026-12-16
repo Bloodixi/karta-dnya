@@ -287,6 +287,7 @@ export default async function ChildRazborPage({ searchParams }: PageProps<"/razb
           "@type": "Product",
           name: CHILD.title,
           description: DESCRIPTION,
+          image: SITE.url + "/logo-512.png",
           url: SITE.url + PATH,
           brand: { "@type": "Brand", name: SITE.name },
           offers: { "@type": "Offer", price: String(price), priceCurrency: "RUB", availability: ready ? "https://schema.org/InStock" : "https://schema.org/PreOrder", url: SITE.url + PATH },

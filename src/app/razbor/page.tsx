@@ -598,6 +598,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
           "@type": "Product",
           name: RAZBOR.title,
           description: DESCRIPTION,
+          image: SITE.url + "/logo-512.png",
           url: SITE.url + PATH,
           brand: { "@type": "Brand", name: SITE.name },
           offers: buildRazborAggregateOffer(SITE.url),
