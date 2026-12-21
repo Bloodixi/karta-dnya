@@ -82,6 +82,11 @@ const nextConfig: NextConfig = {
     { source: "/goroskop/segodnya", destination: "/goroskop", statusCode: 301 },
     // Короткие ссылки для описаний роликов и постов: karta-dnya.ru/yt/chislo-sudby → страница с UTM-метками площадки.
     // Временная переадресация: метки могут поменяться, браузеры не должны её запоминать.
+        // Короткие чистые ссылки для роликов и автоответчика -> Экспресс-фокус 2027 на сайте.
+    { source: "/yol", destination: "/razbor?tier=express&utm_source=social&utm_campaign=yol#express-oplata", permanent: false },
+    { source: "/123", destination: "/razbor?tier=express&utm_source=social&utm_campaign=pick3#express-oplata", permanent: false },
+    { source: "/luna", destination: "/razbor?tier=express&utm_source=social&utm_campaign=luna#express-oplata", permanent: false },
+    { source: "/2027", destination: "/razbor?tier=express&utm_source=social&utm_campaign=2027#express-oplata", permanent: false },
     ...Object.entries(SHORT_LINKS).flatMap(([key, [source, medium]]) => [
       { source: `/${key}`, destination: `/?utm_source=${source}&utm_medium=${medium}`, permanent: false },
       { source: `/${key}/:path+`, destination: `/:path+?utm_source=${source}&utm_medium=${medium}`, permanent: false },
