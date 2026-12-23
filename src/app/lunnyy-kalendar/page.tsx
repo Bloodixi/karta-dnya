@@ -122,10 +122,7 @@ export default function LunarPage() {
                         <span className="text-xs text-muted block">через {u.next.inDays} {plural(u.next.inDays, "день", "дня", "дней")}</span>
                       </>
                     );
-                    const treeDates = getTreeDatesDec2026();
-  const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
-  const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
-  return (
+                    return (
                       <li key={u.label} className="bg-[var(--night)]">
                         {isMoonDayIndexed(u.next.key, key) ? (
                           <Link href={`/lunnyy-kalendar/${u.next.key}`} className="block p-3 hover:bg-[var(--night-2)]">{inner}</Link>
@@ -218,10 +215,7 @@ export default function LunarPage() {
           {lunarMonthWindow(key).map((mk) => {
             const L = monthLabel(mk);
             const current = mk === key.slice(0, 7);
-            const treeDates = getTreeDatesDec2026();
-  const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
-  const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
-  return (
+            return (
               <Link key={mk} href={`/lunnyy-kalendar/${mk}`} aria-current={current ? "page" : undefined} className={`chip hover:text-ink ${current ? "ring-1 ring-accent" : ""}`}>
                 {L.nom[0].toUpperCase()}{L.nom.slice(1)} {L.year}
               </Link>
