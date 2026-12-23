@@ -10,6 +10,7 @@ import Faq from "@/components/Faq";
 import { authorJsonLd, horoscopeAuthor } from "@/lib/authors";
 import { formatDateRu, shiftKey, todayKey } from "@/lib/daily";
 import { dayInfo, isMoonDayIndexed, LUNAR_DAYS, monthDays, PHASES, type PhaseKey } from "@/lib/moon";
+import { getTreeDatesDec2026, TREE_FAQ_2026 } from "@/lib/lunarTree2027";
 import { lunarMonthWindow, monthLabel } from "@/lib/moon-month";
 import { moonIllumination, mskNoon } from "@/lib/astro/engine";
 import { SITE, orgJsonLd } from "@/lib/site";
@@ -29,6 +30,7 @@ const FAQ = [
   { q: "Как считается лунный день?", a: "Лунный день начинается с восхода Луны; в календаре на сайте он определяется по возрасту Луны на московский полдень, как в большинстве массовых календарей." },
   { q: "Почему в месяце бывает 29 или 30 лунных дней?", a: "Лунный цикл длится 29,53 суток, поэтому 30-й день случается не каждый месяц и обычно короткий." },
   { q: "Когда лучше стричься по лунному календарю?", a: "Традиционно на растущей Луне и в «сильные» лунные дни; на 9, 15, 23 и 29 день стрижку обычно откладывают." },
+  ...TREE_FAQ_2026,
 ];
 
 const DIVINATION_BY_PHASE: Record<PhaseKey, string> = {
@@ -82,6 +84,9 @@ export default function LunarPage() {
     { t: "Стрижка", v: ld.hair },
     { t: "Сад и огород", v: ld.garden },
   ];
+  const treeDates = getTreeDatesDec2026();
+  const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
+  const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
   return (
     <div>
       {/* Ночная шапка: крупная Луна текущей фазы и лента фаз на 30 дней. Тень Луны — «ночная» в обеих темах. */}
@@ -117,7 +122,10 @@ export default function LunarPage() {
                         <span className="text-xs text-muted block">через {u.next.inDays} {plural(u.next.inDays, "день", "дня", "дней")}</span>
                       </>
                     );
-                    return (
+                    const treeDates = getTreeDatesDec2026();
+  const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
+  const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
+  return (
                       <li key={u.label} className="bg-[var(--night)]">
                         {isMoonDayIndexed(u.next.key, key) ? (
                           <Link href={`/lunnyy-kalendar/${u.next.key}`} className="block p-3 hover:bg-[var(--night-2)]">{inner}</Link>
@@ -210,12 +218,67 @@ export default function LunarPage() {
           {lunarMonthWindow(key).map((mk) => {
             const L = monthLabel(mk);
             const current = mk === key.slice(0, 7);
-            return (
+            const treeDates = getTreeDatesDec2026();
+  const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
+  const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
+  return (
               <Link key={mk} href={`/lunnyy-kalendar/${mk}`} aria-current={current ? "page" : undefined} className={`chip hover:text-ink ${current ? "ring-1 ring-accent" : ""}`}>
                 {L.nom[0].toUpperCase()}{L.nom.slice(1)} {L.year}
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      <section id="elka-2027" className="mt-10" aria-labelledby="elka-2027-heading">
+        <h2 id="elka-2027-heading" className="text-2xl mb-3">Когда ставить и наряжать ёлку в декабре 2026 по лунному календарю</h2>
+        <div className="card p-5 mb-4">
+          <p className="text-sm md:text-base">
+            Самые удачные дни для установки и украшения ёлки в декабре 2026 — период растущей Луны после зимнего солнцестояния:{" "}
+            <strong>{bestTreeLabels.join(", ")}</strong>. В напряжённые лунные дни и накануне смены фаз лучше ограничиться спокойным разбором игрушек и подготовкой дома.
+          </p>
+        </div>
+        <div className="overflow-x-auto card">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border/60 text-muted">
+                <th className="py-2.5 px-3 font-medium">Дата</th>
+                <th className="py-2.5 px-3 font-medium">Лунный день</th>
+                <th className="py-2.5 px-3 font-medium">Фаза и знак</th>
+                <th className="py-2.5 px-3 font-medium">Рекомендация</th>
+                <th className="py-2.5 px-3 font-medium">Комментарий</th>
+              </tr>
+            </thead>
+            <tbody>
+              {treeDates.map((row) => (
+                <tr key={row.date} className="border-b border-border/40 last:border-0">
+                  <td className="py-2 px-3 whitespace-nowrap font-medium">{row.label}</td>
+                  <td className="py-2 px-3 whitespace-nowrap">{row.lunarDay}-й</td>
+                  <td className="py-2 px-3 whitespace-nowrap">{row.phaseName} · {row.signName}</td>
+                  <td className="py-2 px-3 whitespace-nowrap">
+                    <span className={row.verdict === "best" ? "text-accent-text font-medium" : row.verdict === "avoid" ? "text-muted" : ""}>
+                      {verdictLabel[row.verdict]}
+                    </span>
+                  </td>
+                  <td className="py-2 px-3 text-muted">{row.reason}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="card p-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-medium">Персональный ориентир на 2027 год</p>
+            <p className="text-sm text-muted mt-1">Сохраните лунный календарь в Telegram или получите короткий персональный фокус на год.</p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a href="https://t.me/karta_dnya_ru_bot?start=shpargalka" target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
+              Получить лунный календарь и карту дня в боте
+            </a>
+            <Link href="/razbor?tier=express&from=elka-2027#express-oplata" className="btn-primary text-sm">
+              Экспресс-фокус на 2027 год за 149 ₽
+            </Link>
+          </div>
         </div>
       </section>
 
