@@ -113,7 +113,7 @@ export default async function MatrixPage({ searchParams }: PageProps<typeof PATH
       {result}
       <ScrollToResult key={date?.iso ?? ""} id="rezultat" when={!!date} />
 
-      <RazborCta from="matrica-sudby" date={date?.iso} />
+      <RazborCta from="matrica-sudby" date={date?.iso} tier="express" />
 
       <section className="prose mt-12">
         <h2>Как считается матрица судьбы</h2>

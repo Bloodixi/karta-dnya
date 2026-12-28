@@ -9,15 +9,15 @@ import { YearlyConsent } from "@/components/GiftModeFields";
 import { giftHasLink } from "@/lib/giftText";
 import { umamiTrack } from "@/lib/umami";
 
-type Ym = (id: number, action: "reachGoal", goal: string) => void;
+type Ym = (id: number, action: "reachGoal", goal: string, params?: Record<string, string | number>) => void;
 
 /** Цель Яндекс.Метрики; счётчика может не быть (нет METRIKA_ID, блокировщик) — тогда молча ничего. */
-function reachGoal(counter: string | undefined, goal: string) {
-  umamiTrack(goal);
+function reachGoal(counter: string | undefined, goal: string, params?: Record<string, string | number>) {
+  umamiTrack(goal, params);
   if (!counter) return;
   try {
     const ym = (window as unknown as { ym?: Ym }).ym;
-    if (typeof ym === "function") ym(Number(counter), "reachGoal", goal);
+    if (typeof ym === "function") ym(Number(counter), "reachGoal", goal, params);
   } catch {}
 }
 
@@ -298,14 +298,26 @@ export function PayTrustList() {
 }
 
 /** Кнопки оплаты: СБП и карта (name="method" — выбор способа в ЮKassa). */
-export function PayButtons({ price }: { price: number }) {
+export function PayButtons({ price, counter }: { price: number; counter?: string }) {
   return (
     <>
       <div className="mt-5 flex flex-wrap items-center gap-3">
-        <button type="submit" name="method" value="sbp" className="btn btn-lg max-sm:w-full">
+        <button
+          type="submit"
+          name="method"
+          value="sbp"
+          className="btn btn-lg max-sm:w-full"
+          onClick={() => reachGoal(counter, "checkout_method_click", { method: "sbp", price })}
+        >
           Оплатить {price} ₽ по СБП
         </button>
-        <button type="submit" name="method" value="" className="btn btn-ghost max-sm:w-full">
+        <button
+          type="submit"
+          name="method"
+          value=""
+          className="btn btn-ghost max-sm:w-full"
+          onClick={() => reachGoal(counter, "checkout_method_click", { method: "card", price })}
+        >
           Картой, ЮMoney или SberPay
         </button>
       </div>

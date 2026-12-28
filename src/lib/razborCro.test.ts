@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import test from "node:test";
 import { razborHref } from "../components/RazborLink";
 import { buildRazbor, buildTeaser } from "./razbor";
@@ -69,4 +71,31 @@ test("buildExpress и expressPreviewSnippet: трипвайер 149 ₽ соде
   assert.ok(snip.energy.length > 20);
   assert.ok(snip.risk.length > 20);
   assert.ok(snip.step1.length > 20);
+});
+
+test("CRO #baeb772c: сохранение tier=express, мобильный ATF /razbor и мосты на 5 калькуляторах", () => {
+  const root = process.cwd();
+  const razborPage = readFileSync(resolve(root, "src/app/razbor/page.tsx"), "utf8");
+  assert.match(razborPage, /<input type="hidden" name="tier" value="express" \/>/);
+  assert.match(razborPage, /id=\{expressErr \? "express-oplata" : "razbor-teaser"\}/);
+  assert.match(razborPage, /to=\{expressErr \? "express-oplata" : "oplata"\}/);
+  assert.doesNotMatch(razborPage, /<RazborPreview[^>]*kind="express"[^>]*max-md:order-first/);
+  assert.match(razborPage, /<PayButtons price=\{PRODUCTS\.express\.price\} counter=\{counter\} \/>/);
+  assert.match(razborPage, /Оплата через ЮKassa \(СБП или карта\)\. Разовый платёж без подписок\./);
+
+  const razborClient = readFileSync(resolve(root, "src/components/RazborClient.tsx"), "utf8");
+  assert.match(razborClient, /checkout_method_click/);
+  assert.match(razborClient, /method:\s*"sbp"/);
+  assert.match(razborClient, /method:\s*"card"/);
+
+  for (const rel of [
+    "src/app/numerologiya/lichnyy-god/page.tsx",
+    "src/app/numerologiya/po-date-rozhdeniya/page.tsx",
+    "src/app/matrica-sudby/page.tsx",
+    "src/app/karta-dnya/page.tsx",
+    "src/app/taro/da-net/page.tsx",
+  ]) {
+    const src = readFileSync(resolve(root, rel), "utf8");
+    assert.match(src, /<RazborCta[^>]*tier="express"/, `Ожидался tier="express" в ${rel}`);
+  }
 });

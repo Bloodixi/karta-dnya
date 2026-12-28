@@ -227,6 +227,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
           <div id="forma" className="card p-6 mt-6 max-w-3xl scroll-mt-24">
             <Form action={PATH} className="grid gap-3 sm:flex sm:flex-wrap sm:items-end">
               {isGift ? <input type="hidden" name="g" value="1" /> : null}
+              {expressErr ? <input type="hidden" name="tier" value="express" /> : null}
               <DateField name="d" label={isGift ? "Дата рождения получателя" : "Дата рождения"} defaultValue={date?.iso ?? (typeof sp.d === "string" ? sp.d : "")} />
               <TextField name="n" label={isGift ? "Имя получателя (необязательно)" : "Имя (необязательно)"} defaultValue={name} placeholder="Например, Анна" />
               <div className="flex flex-wrap gap-2.5">
@@ -254,7 +255,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
 
           {teaser && date && (
             <section id="razbor-teaser" className="mt-10 scroll-mt-24">
-              <ScrollToResult key={`${date.iso}|${name}`} id="razbor-teaser" when={!rawErr} />
+              <ScrollToResult key={`${date.iso}|${name}`} id={expressErr ? "express-oplata" : "razbor-teaser"} when={!rawErr} />
               <RazborGoal counter={counter} goal="razbor_teaser" />
               <div className="ornament mb-2">
                 <h2 className="text-2xl">
@@ -302,7 +303,12 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
                   </a>
                 </div>
               </div>
-              <RazborStickyCta price={RAZBOR.price} counter={counter} />
+              <RazborStickyCta
+                price={expressErr ? EXPRESS.price : RAZBOR.price}
+                to={expressErr ? "express-oplata" : "oplata"}
+                label={expressErr ? "Экспресс-фокус 2027" : "Открыть полный разбор"}
+                counter={counter}
+              />
             </section>
           )}
 
@@ -328,7 +334,7 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
                     <li>✓ 3 практических шага и короткий чек-лист</li>
                   </ul>
                 </div>
-                <RazborPreview kind="express" href="#express-fragment" caption="Мини-разворот экспресс-плана ↓" className="max-md:order-first" />
+                <RazborPreview kind="express" href="#express-fragment" caption="Мини-разворот экспресс-плана ↓" />
               </div>
 
               <div id="express-fragment" className="mt-5 rounded-lg border border-line bg-surface p-4 text-sm scroll-mt-24">
@@ -382,15 +388,20 @@ export default async function RazborPage({ searchParams }: PageProps<"/razbor">)
                     <input type="email" name="email" required autoComplete="email" maxLength={200} placeholder="you@example.ru" aria-invalid={(expressErr && rawErr === "email") || undefined} className="border border-line rounded-lg px-3 py-2 bg-surface min-w-0" />
                   </label>
                   <PayTrustList />
-                  <PayButtons price={PRODUCTS.express.price} />
+                  <PayButtons price={PRODUCTS.express.price} counter={counter} />
                   <p className="text-xs text-muted mt-3 max-w-md">
                     Нажимая кнопку, ты принимаешь условия <Link href="/oferta" className="underline">оферты</Link>. Оплата через ЮKassa. Разовый платёж без подписок.
                   </p>
                 </RazborCheckoutForm>
               ) : (
-                <p className="mt-4">
-                  <a href="#forma" className="btn">Ввести дату для Экспресс-фокуса — {EXPRESS.price} ₽</a>
-                </p>
+                <>
+                  <p className="mt-4">
+                    <a href="#forma" className="btn">Ввести дату для Экспресс-фокуса — {EXPRESS.price} ₽</a>
+                  </p>
+                  <p className="text-xs text-muted mt-3 max-w-md">
+                    Оплата через ЮKassa (СБП или карта). Разовый платёж без подписок. Чек и ссылка придут на e-mail сразу после оплаты.
+                  </p>
+                </>
               )}
             </div>
           </section>

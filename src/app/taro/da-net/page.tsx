@@ -52,7 +52,7 @@ export default async function YesNoPage() {
       </div>
       <div className="mt-6 max-w-3xl">{cards.length ? <YesNo cards={cards} /> : <p className="text-muted">Колода готовится.</p>}</div>
       <TelegramDaily campaign="taro-da-net" text="Карта дня с толкованием — каждое утро в 8:00 по Москве. Коротко и без рекламы." className="mt-8 max-w-3xl" />
-      <RazborCta from="taro-da-net" className="mt-8 max-w-3xl" />
+      <RazborCta from="taro-da-net" tier="express" className="mt-8 max-w-3xl" />
       <section className="mt-10">
         <h2 className="text-2xl mb-3">Популярные карты в гадании «да или нет»</h2>
         <div className="grid gap-3 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">

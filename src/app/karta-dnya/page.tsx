@@ -112,7 +112,7 @@ export default function CardOfDayPage() {
       </section>
       <DivinationDayBlock date={date} className="mt-8" />
       <ArticleLinks path="/karta-dnya" />
-      <RazborCta from="karta-dnya" />
+      <RazborCta from="karta-dnya" tier="express" />
       <Faq items={FAQ} />
       <JsonLd
         data={{

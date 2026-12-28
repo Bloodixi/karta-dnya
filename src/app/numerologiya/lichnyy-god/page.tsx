@@ -117,7 +117,7 @@ export default async function PersonalYearPage({ searchParams }: PageProps<typeo
       {result}
       <ScrollToResult key={`${date?.iso}-${year}`} id="rezultat" when={!!date} />
 
-      <RazborCta from="lichnyy-god-2027" date={date?.iso} />
+      <RazborCta from="lichnyy-god-2027" date={date?.iso} tier="express" />
 
       <section className="mt-12">
         <div className="ornament mb-4"><h2 className="text-2xl">Девять личных лет</h2><span className="mono">значение каждого</span></div>
