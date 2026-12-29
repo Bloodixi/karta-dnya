@@ -7,6 +7,7 @@ import RazborLink from "@/components/RazborLink";
 import Spread from "@/components/Spread";
 import Faq from "@/components/Faq";
 import { getSpreads, getTarot, spreadHref } from "@/lib/content";
+import { SVYATKI_FAQ_2027, SVYATKI_KEY_DAYS_2027 } from "@/lib/svyatki2027";
 import { SITE } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -20,6 +21,7 @@ const FAQ = [
   { q: "Онлайн-расклад работает так же, как с настоящей колодой?", a: "Карты выбираются случайно из полной колоды в 78 карт, часть выпадает перевёрнутыми, и каждая карта в раскладе уникальна. Смысл чтения тот же: значение карты в значении позиции." },
   { q: "Сколько раз можно делать один расклад?", a: "Один вопрос — один расклад. Если результат непонятен, лучше уточнить вопрос и выбрать другой расклад, чем раскладывать те же карты снова." },
   { q: "Нужно ли знать значения всех карт?", a: "Нет. Под каждой картой показано короткое значение для её положения, а по ссылке открывается полная страница карты с толкованием для любви, работы и советом." },
+  ...SVYATKI_FAQ_2027,
 ];
 
 const ITOGI_2026_POSITIONS = [
@@ -77,6 +79,47 @@ export default function SpreadsHubPage() {
       </section>
 
       <RazborCta from="taro-rasklady" className="mt-8" />
+
+      <section id="svyatki-2027" className="mt-10 scroll-mt-24" aria-labelledby="svyatki-2027-heading">
+        <div className="ornament mb-3">
+          <h2 id="svyatki-2027-heading" className="text-2xl">Гадание на Святки 2027 (6–19 января)</h2>
+          <span className="mono">4 ключевых дня</span>
+        </div>
+        <p className="text-muted max-w-3xl mb-4">
+          В святочные вечера удобно не торопиться и выбирать один простой вопрос за раз. Сверьте дату с{" "}
+          <Link href="/lunnyy-kalendar#svyatki-2027" className="text-accent-text underline">лунным календарём на Святки</Link>{" "}
+          и перейдите к подходящему раскладу: {" "}
+          <Link href="/taro/rasklady/podkova" className="text-accent-text underline">«Подкова» (7 карт)</Link>,{" "}
+          <Link href="/taro/da-net" className="text-accent-text underline">Таро «Да / Нет»</Link>,{" "}
+          <Link href="/karta-dnya" className="text-accent-text underline">карта дня</Link> или{" "}
+          <Link href="/numerologiya/po-date-rozhdeniya" className="text-accent-text underline">нумерология по дате рождения</Link>.
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SVYATKI_KEY_DAYS_2027.map((d) => (
+            <div key={d.dates} className="card p-4">
+              <p className="mono text-xs text-accent-text">{d.dates}</p>
+              <h3 className="text-lg mt-1">{d.title}</h3>
+              <p className="text-sm text-muted mt-1">{d.note}</p>
+            </div>
+          ))}
+        </div>
+        <div className="card p-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-medium">Личный ориентир на 2027 год</p>
+            <p className="text-sm text-muted mt-1">
+              Бесплатная карта дня утром в Telegram или персональный расчёт по вашей дате рождения.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a href="https://t.me/karta_dnya_ru_bot?start=svyatki" target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
+              Карта дня в боте
+            </a>
+            <Link href="/razbor?tier=express&from=svyatki-2027#express-oplata" className="btn-primary text-sm">
+              Экспресс-фокус 2027 за 149 ₽
+            </Link>
+          </div>
+        </div>
+      </section>
 
       <section className="mt-10">
         <div className="ornament mb-4"><h2 className="text-2xl">Выберите расклад</h2><span className="mono">{spreads.length} раскладов</span></div>

@@ -11,6 +11,7 @@ import { authorJsonLd, horoscopeAuthor } from "@/lib/authors";
 import { formatDateRu, shiftKey, todayKey } from "@/lib/daily";
 import { dayInfo, isMoonDayIndexed, LUNAR_DAYS, monthDays, PHASES, type PhaseKey } from "@/lib/moon";
 import { getTreeDatesDec2026, TREE_FAQ_2026 } from "@/lib/lunarTree2027";
+import { getSvyatkiDates2027, SVYATKI_FAQ_2027 } from "@/lib/svyatki2027";
 import { lunarMonthWindow, monthLabel } from "@/lib/moon-month";
 import { moonIllumination, mskNoon } from "@/lib/astro/engine";
 import { SITE, orgJsonLd } from "@/lib/site";
@@ -31,6 +32,7 @@ const FAQ = [
   { q: "Почему в месяце бывает 29 или 30 лунных дней?", a: "Лунный цикл длится 29,53 суток, поэтому 30-й день случается не каждый месяц и обычно короткий." },
   { q: "Когда лучше стричься по лунному календарю?", a: "Традиционно на растущей Луне и в «сильные» лунные дни; на 9, 15, 23 и 29 день стрижку обычно откладывают." },
   ...TREE_FAQ_2026,
+  ...SVYATKI_FAQ_2027,
 ];
 
 const DIVINATION_BY_PHASE: Record<PhaseKey, string> = {
@@ -87,6 +89,7 @@ export default function LunarPage() {
   const treeDates = getTreeDatesDec2026();
   const bestTreeLabels = treeDates.filter((d) => d.verdict === "best").map((d) => d.label);
   const verdictLabel = { best: "Лучший день", good: "Подходит", avoid: "Лучше перенести" } as const;
+  const svyatkiDates = getSvyatkiDates2027();
   return (
     <div>
       {/* Ночная шапка: крупная Луна текущей фазы и лента фаз на 30 дней. Тень Луны — «ночная» в обеих темах. */}
@@ -270,6 +273,67 @@ export default function LunarPage() {
               Получить лунный календарь и карту дня в боте
             </a>
             <Link href="/razbor?tier=express&from=elka-2027#express-oplata" className="btn-primary text-sm">
+              Экспресс-фокус на 2027 год за 149 ₽
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section id="svyatki-2027" className="mt-10 scroll-mt-24" aria-labelledby="svyatki-2027-heading">
+        <h2 id="svyatki-2027-heading" className="text-2xl mb-3">Гадание на Святки 2027 по лунному календарю (6–19 января)</h2>
+        <div className="card p-5 mb-4">
+          <p className="text-sm md:text-base">
+            Святки в 2027 году идут с 6 по 19 января: они начинаются на рубеже <strong>новолуния 7 января</strong> и
+            проходят на растущей Луне — это спокойное время для ясных намерений и мягких раскладов без суеты.
+            Выберите вечер в таблице ниже и перейдите к подходящему инструменту:{" "}
+            <Link href="/taro/rasklady#svyatki-2027" className="text-accent-text underline">святочные расклады</Link>,{" "}
+            <Link href="/taro/rasklady/podkova" className="text-accent-text underline">«Подкова» на 7 карт</Link>,{" "}
+            <Link href="/taro/da-net" className="text-accent-text underline">Таро «Да / Нет»</Link>,{" "}
+            <Link href="/karta-dnya" className="text-accent-text underline">карта дня</Link> или{" "}
+            <Link href="/numerologiya/po-date-rozhdeniya" className="text-accent-text underline">расчёт по дате рождения</Link>.
+          </p>
+        </div>
+        <div className="overflow-x-auto card">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-border/60 text-muted">
+                <th className="py-2.5 px-3 font-medium">Дата</th>
+                <th className="py-2.5 px-3 font-medium">Лунный день</th>
+                <th className="py-2.5 px-3 font-medium">Фаза и знак</th>
+                <th className="py-2.5 px-3 font-medium">Фокус вечера</th>
+                <th className="py-2.5 px-3 font-medium">Подходящая практика</th>
+              </tr>
+            </thead>
+            <tbody>
+              {svyatkiDates.map((row) => (
+                <tr key={row.date} className="border-b border-border/40 last:border-0">
+                  <td className="py-2 px-3 whitespace-nowrap font-medium">
+                    {row.label}
+                    {row.highlight ? (
+                      <span className="block text-xs text-accent-text font-normal">{row.highlight}</span>
+                    ) : null}
+                  </td>
+                  <td className="py-2 px-3 whitespace-nowrap">{row.lunarDay}-й</td>
+                  <td className="py-2 px-3 whitespace-nowrap">{row.phaseName} · {row.signName}</td>
+                  <td className="py-2 px-3 text-muted">{row.focus}</td>
+                  <td className="py-2 px-3 text-muted">{row.practice}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <div className="card p-5 mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <p className="font-medium">Спокойный ориентир на Святки и весь 2027 год</p>
+            <p className="text-sm text-muted mt-1">
+              Получайте карту дня и фазу Луны каждое утро в боте или откройте короткий личный разбор по дате рождения.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 shrink-0">
+            <a href="https://t.me/karta_dnya_ru_bot?start=svyatki" target="_blank" rel="noopener noreferrer" className="btn-secondary text-sm">
+              Получать карту дня и лунный день в боте
+            </a>
+            <Link href="/razbor?tier=express&from=svyatki-2027#express-oplata" className="btn-primary text-sm">
               Экспресс-фокус на 2027 год за 149 ₽
             </Link>
           </div>
